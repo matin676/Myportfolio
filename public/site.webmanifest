@@ -1,0 +1,17 @@
+{
+  "name": "Matin Imam — Software & Creative Developer",
+  "short_name": "Matin Imam",
+  "description": "Interactive 3D creative developer portfolio of Matin Imam — building scalable backend systems and tactile, interactive 3D web experiences.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#18181B",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
