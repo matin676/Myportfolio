@@ -95,7 +95,7 @@
     (function () {
       try {
         var saved = localStorage.getItem('matin-portfolio-theme');
-        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = saved === 'dark';
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', dark ? '#121214' : '#F7F5F0');

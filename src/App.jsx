@@ -51,7 +51,7 @@ function getInitialTheme() {
   } catch {
     // Ignore storage read errors
   }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 }
 
 export default function App() {
@@ -126,21 +126,6 @@ export default function App() {
       webglRef.current.setTheme(isDark);
     }
   }, [theme]);
-
-  // Follow system theme changes only if user hasn't explicitly saved a preference
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onSystemChange = (e) => {
-      try {
-        if (window.localStorage.getItem(THEME_STORAGE_KEY)) return;
-      } catch {
-        // Ignore storage read errors
-      }
-      setTheme(e.matches ? 'dark' : 'light');
-    };
-    mq.addEventListener('change', onSystemChange);
-    return () => mq.removeEventListener('change', onSystemChange);
-  }, []);
 
   // React to live OS prefers-reduced-motion changes
   useEffect(() => {
