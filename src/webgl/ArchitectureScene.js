@@ -135,9 +135,40 @@ export class ArchitectureScene {
     this.sculptures = [];
     this.disposables = [];
     this.notFoundImpulse = 0;
+    this._activeCollider = {
+      position: new THREE.Vector3(),
+      radius: 1.0,
+    };
 
     this._buildSculptures();
     this._buildNotFoundSculpture();
+  }
+
+  /**
+   * Temporarily makes every sculpture visible while compiling shaders/VAOs
+   * so mid-page scroll transitions never stall on first GPU upload.
+   */
+  withAllVisible(fn) {
+    const prevStates = this.sculptures.map((s) => s.mesh.visible);
+    const prevNf = this.notFoundSculpture ? this.notFoundSculpture.mesh.visible : false;
+
+    for (let i = 0; i < this.sculptures.length; i++) {
+      this.sculptures[i].mesh.visible = true;
+    }
+    if (this.notFoundSculpture) {
+      this.notFoundSculpture.mesh.visible = true;
+    }
+
+    try {
+      fn();
+    } finally {
+      for (let i = 0; i < this.sculptures.length; i++) {
+        this.sculptures[i].mesh.visible = prevStates[i];
+      }
+      if (this.notFoundSculpture) {
+        this.notFoundSculpture.mesh.visible = prevNf;
+      }
+    }
   }
 
   _createMaterial({
@@ -475,11 +506,10 @@ export class ArchitectureScene {
       nf.material.uniforms.uLiteMode.value = reducedMotion ? 1.0 : 0.0;
 
       nf.worldCenter.copy(nf.mesh.position);
-      return {
-        position: nf.worldCenter,
-        radius:
-          nf.colliderRadius * scaleFactor * (1 - nf.currentFracture * 0.2),
-      };
+      this._activeCollider.position.copy(nf.worldCenter);
+      this._activeCollider.radius =
+        nf.colliderRadius * scaleFactor * (1 - nf.currentFracture * 0.2);
+      return this._activeCollider;
     }
 
     if (this.notFoundSculpture) {
@@ -540,13 +570,12 @@ export class ArchitectureScene {
       if (visibility > bestProximity) {
         bestProximity = visibility;
         item.worldCenter.copy(item.mesh.position);
-        activeCollider = {
-          position: item.worldCenter,
-          radius:
-            item.colliderRadius *
-            scaleFactor *
-            (1 - item.currentFracture * 0.25),
-        };
+        this._activeCollider.position.copy(item.worldCenter);
+        this._activeCollider.radius =
+          item.colliderRadius *
+          scaleFactor *
+          (1 - item.currentFracture * 0.25);
+        activeCollider = this._activeCollider;
       }
     }
 

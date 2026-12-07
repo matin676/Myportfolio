@@ -6,7 +6,7 @@ import { SECTIONS } from '../data/portfolioData.js';
  * theme toggle, Lite Mode toggle, Burst pill, and bottom-right SVG compass.
  */
 export default function ScrollProgressHUD({
-  scrollProgress,
+  compassControlRef,
   activeSection,
   isNotFound = false,
   onNavigate,
@@ -21,6 +21,9 @@ export default function ScrollProgressHUD({
   const indicatorRef = useRef(null);
   const btnRefs = useRef([]);
   const burstLastClickRef = useRef(0);
+  const arcRef = useRef(null);
+  const pctRef = useRef(null);
+  const lastProgressRef = useRef(0);
 
   const updateIndicator = useCallback(() => {
     const indicator = indicatorRef.current;
@@ -69,11 +72,32 @@ export default function ScrollProgressHUD({
   };
 
   const isDark = theme === 'dark';
-  const pct = Math.round(scrollProgress * 100);
   const current = SECTIONS[activeSection] || SECTIONS[0];
   const radius = 15;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - scrollProgress);
+
+  useEffect(() => {
+    if (!compassControlRef) return undefined;
+    compassControlRef.current = {
+      setProgress: (progress) => {
+        lastProgressRef.current = progress;
+        if (arcRef.current) {
+          arcRef.current.style.strokeDashoffset = `${circumference * (1 - progress)}`;
+        }
+        if (pctRef.current) {
+          pctRef.current.textContent = `${Math.round(progress * 100)}%`;
+        }
+      },
+    };
+    return () => {
+      if (compassControlRef.current) {
+        compassControlRef.current = null;
+      }
+    };
+  }, [compassControlRef, circumference]);
+
+  const initialPct = Math.round(lastProgressRef.current * 100);
+  const initialOffset = circumference * (1 - lastProgressRef.current);
 
   return (
     <>
@@ -204,6 +228,7 @@ export default function ScrollProgressHUD({
             strokeWidth="2.5"
           />
           <circle
+            ref={arcRef}
             cx="19"
             cy="19"
             r={radius}
@@ -211,7 +236,7 @@ export default function ScrollProgressHUD({
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
+            strokeDashoffset={initialOffset}
             transform="rotate(-90 19 19)"
           />
           <circle cx="19" cy="19" r="3" fill="var(--ink)" />
@@ -225,7 +250,13 @@ export default function ScrollProgressHUD({
               color: 'var(--ink)',
             }}
           >
-            {isNotFound ? '404 · Off Map' : `${pct}% · ${current.label.split(' / ')[1]}`}
+            {isNotFound ? (
+              '404 · Off Map'
+            ) : (
+              <>
+                <span ref={pctRef}>{initialPct}%</span> · {current.label.split(' / ')[1]}
+              </>
+            )}
           </div>
           <div
             style={{

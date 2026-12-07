@@ -92,10 +92,13 @@ export class BallPhysicsSystem {
         normX: THREE.MathUtils.clamp(normX, -0.88, 0.88),
         normY: THREE.MathUtils.clamp(normY, -0.82, 0.82),
         pos: new THREE.Vector3(px, py, depthZ),
+        lastPos: new THREE.Vector3(px, py, depthZ),
+        lastActive: i < this.activeCount,
         vel: new THREE.Vector3(0, 0, 0),
         anchor: new THREE.Vector3(px, py, depthZ),
         radius,
         squashAmt: 0,
+        lastSquashAmt: 0,
         squashDir: new THREE.Vector3(0, 1, 0),
       });
 
@@ -204,10 +207,11 @@ export class BallPhysicsSystem {
     bounds,
     architectureCollider,
     headerColliders,
+    headerColliderCount = 0,
     reducedMotion,
     themeMix = 0,
   }) {
-    const stepDt = Math.min(dt, 0.033);
+    const stepDt = Math.min(dt, 0.05);
     this.material.uniforms.uTime.value = time;
     this.material.uniforms.uThemeMix.value = themeMix;
 
@@ -353,8 +357,8 @@ export class BallPhysicsSystem {
       }
 
       // Softly clear DOM section headers
-      if (headerColliders && headerColliders.length > 0) {
-        for (let h = 0; h < headerColliders.length; h++) {
+      if (headerColliders && headerColliderCount > 0) {
+        for (let h = 0; h < headerColliderCount; h++) {
           const box = headerColliders[h];
           const clampedX = THREE.MathUtils.clamp(b.pos.x, box.minX, box.maxX);
           const clampedY = THREE.MathUtils.clamp(b.pos.y, box.minY, box.maxY);
@@ -435,12 +439,39 @@ export class BallPhysicsSystem {
       }
     }
 
+    let matrixDirty = false;
+    let squashDirty = false;
+    const eps = 0.0001;
+
     for (let i = 0; i < n; i++) {
-      this._writeInstanceMatrix(i);
+      const b = this.balls[i];
+      const posMoved =
+        b.active !== b.lastActive ||
+        Math.abs(b.pos.x - b.lastPos.x) >= eps ||
+        Math.abs(b.pos.y - b.lastPos.y) >= eps ||
+        Math.abs(b.pos.z - b.lastPos.z) >= eps;
+      const squashChanged = Math.abs(b.squashAmt - b.lastSquashAmt) >= eps;
+
+      if (posMoved || squashChanged) {
+        this._writeInstanceMatrix(i);
+        if (posMoved) {
+          b.lastPos.copy(b.pos);
+          b.lastActive = b.active;
+          matrixDirty = true;
+        }
+        if (squashChanged) {
+          b.lastSquashAmt = b.squashAmt;
+          squashDirty = true;
+        }
+      }
     }
 
-    this.mesh.instanceMatrix.needsUpdate = true;
-    this.squashAttr.needsUpdate = true;
+    if (matrixDirty) {
+      this.mesh.instanceMatrix.needsUpdate = true;
+    }
+    if (squashDirty) {
+      this.squashAttr.needsUpdate = true;
+    }
   }
 
   dispose() {

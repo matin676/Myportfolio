@@ -19,7 +19,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const THEME_STORAGE_KEY = "matin-portfolio-theme";
 const HOME_TITLE =
-  "Matin Imam - Software & Creative Developer | Java, Spring Boot, React, Three.js & GLSL";
+  "Matin Imam - Creative & Systems Engineer | Java, Spring Boot, React, Three.js & GLSL";
 const NOT_FOUND_TITLE = "404 - Matin Imam";
 
 function isValidHomePath(pathname) {
@@ -60,6 +60,8 @@ function getInitialTheme() {
 export default function App() {
   const webglRef = useRef(null);
   const scrollCtrlRef = useRef(null);
+  const compassControlRef = useRef(null);
+  const activeSectionRef = useRef(0);
   const headerElsRef = useRef([]);
   const lastCopyRef = useRef(0);
   const toastTimerRef = useRef(0);
@@ -68,11 +70,11 @@ export default function App() {
   const initialMotion = useRef(getInitialMotionState()).current;
   const [reducedMotion, setReducedMotion] = useState(initialMotion.reduced);
   const [liteReason, setLiteReason] = useState(initialMotion.reason);
+  const [autoLiteBannerOpen, setAutoLiteBannerOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
   const [pathname, setPathname] = useState(() =>
     typeof window === "undefined" ? "/" : window.location.pathname,
   );
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
   const [toastMsg, setToastMsg] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -152,13 +154,16 @@ export default function App() {
       reducedMotion: initialMotion.reduced,
       onScrollUpdate: (state) => {
         webglRef.current?.setScrollState(state);
-        setScrollProgress(state.progress);
+        compassControlRef.current?.setProgress(state.progress);
 
         const idx = Math.min(
           SECTIONS.length - 1,
           Math.max(0, Math.round(state.progress * (SECTIONS.length - 1))),
         );
-        setActiveSection(idx);
+        if (idx !== activeSectionRef.current) {
+          activeSectionRef.current = idx;
+          setActiveSection(idx);
+        }
       },
     });
     scrollCtrlRef.current = scrollCtrl;
@@ -218,8 +223,17 @@ export default function App() {
   const handleAutoLite = useCallback(() => {
     setReducedMotion(true);
     setLiteReason("auto-fps");
+    setAutoLiteBannerOpen(true);
     scrollCtrlRef.current?.setReducedMotion(true);
-    showToast("Auto-enabled Lite Mode for smooth frame rates");
+  }, []);
+
+  const handleRestoreFullQuality = useCallback(() => {
+    setReducedMotion(false);
+    setLiteReason(null);
+    setAutoLiteBannerOpen(false);
+    webglRef.current?.setReducedMotion(false, { manual: true });
+    scrollCtrlRef.current?.setReducedMotion(false);
+    showToast("Restored full 3D quality");
   }, [showToast]);
 
   const handleNavigate = useCallback(
@@ -256,6 +270,9 @@ export default function App() {
     setReducedMotion((prev) => {
       const next = !prev;
       setLiteReason(next ? "manual" : null);
+      if (!next) {
+        setAutoLiteBannerOpen(false);
+      }
       webglRef.current?.setReducedMotion(next, { manual: true });
       scrollCtrlRef.current?.setReducedMotion(next);
       return next;
@@ -322,7 +339,7 @@ export default function App() {
       <CustomCursor reducedMotion={reducedMotion} />
 
       <ScrollProgressHUD
-        scrollProgress={scrollProgress}
+        compassControlRef={compassControlRef}
         activeSection={activeSection}
         isNotFound={isNotFound}
         onNavigate={handleNavigate}
@@ -374,6 +391,32 @@ export default function App() {
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
       />
+
+      {autoLiteBannerOpen && reducedMotion && (
+        <div className="auto-lite-banner" role="status" aria-live="polite">
+          <span
+            className="eyebrow-dot"
+            style={{ background: "var(--ochre)" }}
+          />
+          <span>Lite Mode enabled for smooth FPS</span>
+          <button
+            type="button"
+            className="hud-pill-btn"
+            style={{ minWidth: "auto", padding: "0.32rem 0.7rem" }}
+            onClick={handleRestoreFullQuality}
+          >
+            Restore Full Quality
+          </button>
+          <button
+            type="button"
+            className="auto-lite-dismiss"
+            aria-label="Dismiss Lite Mode notice"
+            onClick={() => setAutoLiteBannerOpen(false)}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {toastMsg && (
         <div className="studio-toast" role="status" aria-live="polite">

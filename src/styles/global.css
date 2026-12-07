@@ -1162,6 +1162,57 @@ body {
   }
 }
 
+/* Auto-Lite subtle notice banner with one-click Full Quality restore */
+.auto-lite-banner {
+  position: fixed;
+  left: 1.35rem;
+  bottom: 1.35rem;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.55rem 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: var(--surface-hud);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink);
+  animation: toastIn 0.28s var(--ease-smooth);
+}
+
+.auto-lite-dismiss {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.auto-lite-dismiss:hover {
+  color: var(--ink);
+  background: var(--surface-tag);
+}
+
+@media (max-width: 640px) {
+  .auto-lite-banner {
+    left: 0.75rem;
+    bottom: 4.5rem;
+    max-width: calc(100vw - 1.5rem);
+    flex-wrap: wrap;
+  }
+}
+
 /* Tactile 404 Studio View */
 .notfound-section {
   min-height: 100vh;

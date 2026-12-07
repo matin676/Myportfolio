@@ -7,7 +7,7 @@ import { BallPhysicsSystem } from './BallPhysicsSystem.js';
 /**
  * Coordinates the Three.js WebGLRenderer, scroll-driven gouache background shader,
  * fracturable 3D architectural monoliths, translucent InstancedMesh spheres,
- * touch interaction, and rolling FPS-based Auto-Lite adaptation.
+ * touch interaction, and sustained EMA FPS-based Auto-Lite adaptation.
  */
 export class WebGLManager {
   constructor(
@@ -34,10 +34,12 @@ export class WebGLManager {
     this.themeMix = isDark ? 1.0 : 0.0;
     this.targetThemeMix = this.themeMix;
 
-    // Rolling FPS monitor state
-    this._fpsWarmup = 0;
-    this._fpsSampleSum = 0;
-    this._fpsSampleCount = 0;
+    // Sustained EMA FPS monitor state (no false mid-scroll drops)
+    this._fpsGraceRemaining = 1.6;
+    this._emaDt = 0.0167;
+    this._fpsValidFrames = 0;
+    this._lowFpsDuration = 0;
+    this._lastSectionIdx = 0;
 
     this.width = window.innerWidth;
     this.height = window.innerHeight;
@@ -74,6 +76,8 @@ export class WebGLManager {
     this.worldBounds = { x: 4.5, y: 2.8 };
     this.headerElements = [];
     this.headerColliders = [];
+    this.headerColliderCount = 0;
+    this._headersDirty = true;
     this._burstOrigin = new THREE.Vector3(0, 0.15, 0.25);
 
     this._buildBackgroundPlane();
@@ -87,7 +91,10 @@ export class WebGLManager {
     this._computeWorldBounds();
     this._bindEvents();
 
-    this.renderer.compile(this.scene, this.camera);
+    // Pre-compile ALL shaders & VAOs (including off-screen section sculptures)
+    this.architecture.withAllVisible(() => {
+      this.renderer.compile(this.scene, this.camera);
+    });
     const programs = this.renderer.info?.programs || [];
     for (let i = 0; i < programs.length; i++) {
       if (programs[i]?.diagnostics && programs[i].diagnostics.runnable === false) {
@@ -133,7 +140,9 @@ export class WebGLManager {
   }
 
   _updateHeaderColliders() {
-    this.headerColliders.length = 0;
+    if (!this._headersDirty) return;
+    this._headersDirty = false;
+    this.headerColliderCount = 0;
     if (!this.headerElements.length) return;
 
     const halfW = this.worldBounds.x / 0.94;
@@ -145,20 +154,42 @@ export class WebGLManager {
       const rect = el.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > this.height) continue;
 
-      const minX = ((rect.left / this.width) * 2 - 1) * halfW;
-      const maxX = ((rect.right / this.width) * 2 - 1) * halfW;
-      const maxY = (-(rect.top / this.height) * 2 + 1) * halfH;
-      const minY = (-(rect.bottom / this.height) * 2 + 1) * halfH;
-
-      this.headerColliders.push({ minX, maxX, minY, maxY });
+      const idx = this.headerColliderCount;
+      if (!this.headerColliders[idx]) {
+        this.headerColliders[idx] = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+      }
+      const box = this.headerColliders[idx];
+      box.minX = ((rect.left / this.width) * 2 - 1) * halfW;
+      box.maxX = ((rect.right / this.width) * 2 - 1) * halfW;
+      box.maxY = (-(rect.top / this.height) * 2 + 1) * halfH;
+      box.minY = (-(rect.bottom / this.height) * 2 + 1) * halfH;
+      this.headerColliderCount++;
     }
   }
 
   registerHeaderElements(elements) {
     this.headerElements = elements.filter(Boolean);
+    this._headersDirty = true;
   }
 
   setScrollState({ progress, smoothedVelocity }) {
+    const deltaProg = Math.abs(progress - this.scrollProgress);
+    const sectionIdx = Math.round(progress * 4);
+    if (deltaProg > 0.0005 || Math.abs(smoothedVelocity) > 0.01) {
+      this._headersDirty = true;
+    }
+
+    // Grant a brief grace window on major scroll jumps or section transitions
+    if (
+      deltaProg > 0.08 ||
+      sectionIdx !== this._lastSectionIdx ||
+      Math.abs(smoothedVelocity) > 1.4
+    ) {
+      this._fpsGraceRemaining = Math.max(this._fpsGraceRemaining, 1.25);
+      this._lowFpsDuration = 0;
+      this._lastSectionIdx = sectionIdx;
+    }
+
     this.scrollProgress = progress;
     this.scrollVelocity = smoothedVelocity;
   }
@@ -168,6 +199,12 @@ export class WebGLManager {
       this.userOverrodeLite = true;
     }
     this.reducedMotion = reduced;
+    if (!reduced) {
+      this._emaDt = 0.0167;
+      this._lowFpsDuration = 0;
+      this._fpsValidFrames = 0;
+      this._fpsGraceRemaining = 1.5;
+    }
     this.bgMaterial.uniforms.uReducedMotion.value = reduced ? 1.0 : 0.0;
     this.renderer.setPixelRatio(
       reduced ? 1 : Math.min(window.devicePixelRatio || 1, 2)
@@ -186,6 +223,8 @@ export class WebGLManager {
 
   setNotFoundMode(active) {
     this.notFoundMode = Boolean(active);
+    this._headersDirty = true;
+    this._fpsGraceRemaining = Math.max(this._fpsGraceRemaining, 1.2);
     if (this.notFoundMode && !this.reducedMotion) {
       this.architecture.triggerFractureImpulse(0.75);
     }
@@ -247,6 +286,7 @@ export class WebGLManager {
     );
     this.bgMaterial.uniforms.uResolution.value.set(this.width, this.height);
     this._computeWorldBounds();
+    this._headersDirty = true;
   };
 
   _onVisibilityChange = () => {
@@ -256,6 +296,8 @@ export class WebGLManager {
       cancelAnimationFrame(this._rafId);
     } else {
       this._paused = false;
+      this._fpsGraceRemaining = Math.max(this._fpsGraceRemaining, 1.5);
+      this._lowFpsDuration = 0;
       this.clock.getDelta();
       this._rafId = requestAnimationFrame(this._animate);
     }
@@ -273,6 +315,7 @@ export class WebGLManager {
   _onContextRestored = () => {
     if (this.disposed) return;
     this._paused = false;
+    this._fpsGraceRemaining = 1.5;
     this.clock.getDelta();
     if (this.onContextRestored) {
       this.onContextRestored();
@@ -295,26 +338,26 @@ export class WebGLManager {
     if (this.reducedMotion || this.userOverrodeLite || document.hidden) return;
     if (!Number.isFinite(rawDt) || rawDt <= 0 || rawDt > 0.25) return;
 
-    // Allow initial shader compile warmup (~1.5s) before sampling FPS
-    if (this._fpsWarmup < 1.5) {
-      this._fpsWarmup += rawDt;
+    // Ignore frame drops during startup, visibility resume, or section-entry grace window
+    if (this._fpsGraceRemaining > 0) {
+      this._fpsGraceRemaining = Math.max(0, this._fpsGraceRemaining - rawDt);
       return;
     }
 
-    this._fpsSampleSum += rawDt;
-    this._fpsSampleCount++;
+    this._fpsValidFrames++;
+    this._emaDt = this._emaDt * 0.92 + rawDt * 0.08;
 
-    if (this._fpsSampleCount >= 45) {
-      const avgDt = this._fpsSampleSum / this._fpsSampleCount;
-      this._fpsSampleSum = 0;
-      this._fpsSampleCount = 0;
+    // Sustained low performance: EMA < ~33.9 FPS (> 29.5ms) for >= 2.8s after >= 80 frames
+    if (this._emaDt > 0.0295) {
+      this._lowFpsDuration += rawDt;
+    } else {
+      this._lowFpsDuration = Math.max(0, this._lowFpsDuration - rawDt * 1.5);
+    }
 
-      // Average FPS below ~40fps (avg frame time > 25ms) -> auto-enable Lite Mode
-      if (avgDt > 0.025) {
-        this.setReducedMotion(true, { manual: false });
-        if (this.onAutoLite) {
-          this.onAutoLite();
-        }
+    if (this._fpsValidFrames >= 80 && this._lowFpsDuration >= 2.8) {
+      this.setReducedMotion(true, { manual: false });
+      if (this.onAutoLite) {
+        this.onAutoLite();
       }
     }
   }
@@ -325,7 +368,7 @@ export class WebGLManager {
     const rawDt = this.clock.getDelta();
     this._checkAutoLite(rawDt);
 
-    const dt = Number.isFinite(rawDt) && rawDt > 0 ? Math.min(rawDt, 0.033) : 0.016;
+    const dt = Number.isFinite(rawDt) && rawDt > 0 ? Math.min(rawDt, 0.05) : 0.016;
     const elapsed = Number.isFinite(this.clock.elapsedTime) ? this.clock.elapsedTime : 0;
 
     // Smooth ~420ms damped lerp for theme transitions (guarded against NaN)
@@ -367,6 +410,7 @@ export class WebGLManager {
       bounds: this.worldBounds,
       architectureCollider: activeCollider,
       headerColliders: this.headerColliders,
+      headerColliderCount: this.headerColliderCount,
       reducedMotion: this.reducedMotion,
       themeMix: this.themeMix,
     });

@@ -45,9 +45,9 @@ float snoise(vec2 v) {
 
 float fbm(vec2 p) {
   float val = 0.0;
-  float amp = 0.55;
+  float amp = 0.58;
   mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     val += amp * snoise(p);
     p = rot * p * 1.95 + vec2(1.7, 9.2);
     amp *= 0.5;
@@ -160,8 +160,7 @@ void main() {
   // Subtle paper/charcoal grain so texture stays tactile in dark mode
   float grainAmp = mix(0.026, 0.024, themeMix);
   float grain = (hash21(gl_FragCoord.xy + fract(uTime) * 19.0) - 0.5) * grainAmp;
-  float fineFiber = snoise(vUv * uResolution * 0.18) * 0.009;
-  color += grain + fineFiber;
+  color += grain;
 
   // Soft studio vignette without crushing dark edges to black
   float vignette = smoothstep(1.42, 0.32, length(uv));
