@@ -1,4 +1,4 @@
-# Matin Imam — Interactive 3D Developer Portfolio
+# Matin Imam - Interactive 3D Developer Portfolio
 
 A tactile, interactive 3D creative developer portfolio for **Matin Imam** (Software & Creative Developer), built with **React**, **Vite**, **Three.js**, **custom GLSL shaders**, **GSAP (`ScrollTrigger`)**, and **Lenis** smooth scroll.
 
@@ -96,5 +96,6 @@ npm run preview
 ## Deployment
 
 Configured out of the box for **Netlify** (`netlify.toml`, `public/_redirects`, `public/_headers`):
+
 - **Build command:** `npm run build`
 - **Publish directory:** `dist`

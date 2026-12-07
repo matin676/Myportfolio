@@ -25,14 +25,14 @@
   --cobalt-soft: rgba(37, 99, 235, 0.1);
   --cobalt-border: rgba(37, 99, 235, 0.24);
   --svg-stage-bg: rgba(247, 245, 240, 0.9);
-  --font-display: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-[data-theme='dark'] {
+[data-theme="dark"] {
   color-scheme: dark;
   --bg-cream: #121214;
   --bg-stone: #18181b;
@@ -199,7 +199,7 @@ body {
   transition: background-color 0.38s var(--ease-smooth);
 }
 
-/* Tactile Studio Surfaces — compositor-only transitions */
+/* Tactile Studio Surfaces - compositor-only transitions */
 .studio-card {
   position: relative;
   background: var(--surface-card);
@@ -1262,7 +1262,7 @@ body {
   transform: translate3d(14px, -10px, 0) rotate(12deg);
 }
 
-/* Toast — transform + opacity only */
+/* Toast - transform + opacity only */
 @keyframes toastIn {
   from {
     opacity: 0;

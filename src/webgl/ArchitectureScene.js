@@ -1,19 +1,22 @@
-import * as THREE from 'three';
-import fractureVert from '../shaders/fracture.vert?raw';
-import fractureFrag from '../shaders/fracture.frag?raw';
-import { createCeramicTexture } from './ProceduralTextures.js';
+import * as THREE from "three";
+import fractureVert from "../shaders/fracture.vert?raw";
+import fractureFrag from "../shaders/fracture.frag?raw";
+import { createCeramicTexture } from "./ProceduralTextures.js";
 
 /**
  * Converts a Three.js BufferGeometry into a non-indexed shard geometry
  * with per-shard centroid, deterministic random axis, and ordered shard index.
  */
 function buildFracturableGeometry(sourceGeo, preferredGroupVerts = 6) {
-  const nonIndexed = sourceGeo.index ? sourceGeo.toNonIndexed() : sourceGeo.clone();
+  const nonIndexed = sourceGeo.index
+    ? sourceGeo.toNonIndexed()
+    : sourceGeo.clone();
   nonIndexed.computeVertexNormals();
 
-  const posAttr = nonIndexed.getAttribute('position');
+  const posAttr = nonIndexed.getAttribute("position");
   const vertCount = posAttr.count;
-  const groupVerts = vertCount % preferredGroupVerts === 0 ? preferredGroupVerts : 3;
+  const groupVerts =
+    vertCount % preferredGroupVerts === 0 ? preferredGroupVerts : 3;
   const shardCount = Math.floor(vertCount / groupVerts);
 
   const centroids = new Float32Array(vertCount * 3);
@@ -48,7 +51,11 @@ function buildFracturableGeometry(sourceGeo, preferredGroupVerts = 6) {
     const rz = rand();
     // Order shards smoothly from top-to-bottom + organic randomness
     const normalizedHeight = THREE.MathUtils.clamp((cy + 2.2) / 4.4, 0, 1);
-    const orderedIdx = THREE.MathUtils.clamp(normalizedHeight * 0.65 + rx * 0.35, 0, 1);
+    const orderedIdx = THREE.MathUtils.clamp(
+      normalizedHeight * 0.65 + rx * 0.35,
+      0,
+      1,
+    );
 
     for (let k = 0; k < groupVerts; k++) {
       const idx = base + k;
@@ -65,9 +72,12 @@ function buildFracturableGeometry(sourceGeo, preferredGroupVerts = 6) {
     }
   }
 
-  nonIndexed.setAttribute('aCentroid', new THREE.BufferAttribute(centroids, 3));
-  nonIndexed.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 3));
-  nonIndexed.setAttribute('aShardIndex', new THREE.BufferAttribute(shardIndices, 1));
+  nonIndexed.setAttribute("aCentroid", new THREE.BufferAttribute(centroids, 3));
+  nonIndexed.setAttribute("aRandom", new THREE.BufferAttribute(randoms, 3));
+  nonIndexed.setAttribute(
+    "aShardIndex",
+    new THREE.BufferAttribute(shardIndices, 1),
+  );
 
   return nonIndexed;
 }
@@ -80,11 +90,14 @@ function mergeSimpleGeometries(geometries) {
   const prepared = geometries.map((g) => {
     const ng = g.index ? g.toNonIndexed() : g.clone();
     ng.computeVertexNormals();
-    if (!ng.getAttribute('uv')) {
-      const count = ng.getAttribute('position').count;
-      ng.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+    if (!ng.getAttribute("uv")) {
+      const count = ng.getAttribute("position").count;
+      ng.setAttribute(
+        "uv",
+        new THREE.BufferAttribute(new Float32Array(count * 2), 2),
+      );
     }
-    totalVerts += ng.getAttribute('position').count;
+    totalVerts += ng.getAttribute("position").count;
     return ng;
   });
 
@@ -94,21 +107,21 @@ function mergeSimpleGeometries(geometries) {
 
   let offset = 0;
   for (const g of prepared) {
-    const p = g.getAttribute('position').array;
-    const n = g.getAttribute('normal').array;
-    const u = g.getAttribute('uv').array;
+    const p = g.getAttribute("position").array;
+    const n = g.getAttribute("normal").array;
+    const u = g.getAttribute("uv").array;
 
     positions.set(p, offset * 3);
     normals.set(n, offset * 3);
     uvs.set(u, offset * 2);
-    offset += g.getAttribute('position').count;
+    offset += g.getAttribute("position").count;
     g.dispose();
   }
 
   const merged = new THREE.BufferGeometry();
-  merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-  merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  merged.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  merged.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  merged.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
   return merged;
 }
 
@@ -131,9 +144,9 @@ export class ArchitectureScene {
     colorA,
     colorB,
     accent,
-    darkColorA = '#27272D',
-    darkColorB = '#1C1C21',
-    darkAccent = '#E06D53',
+    darkColorA = "#27272D",
+    darkColorB = "#1C1C21",
+    darkAccent = "#E06D53",
   }) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: fractureVert,
@@ -161,7 +174,7 @@ export class ArchitectureScene {
   }
 
   _buildSculptures() {
-    // 0: Hero — Danny-Garcia-inspired Stepped Studio Arch & Keystone
+    // 0: Hero - Danny-Garcia-inspired Stepped Studio Arch & Keystone
     const heroParts = [];
     const leftPillar = new THREE.BoxGeometry(0.62, 2.2, 0.62, 2, 6, 2);
     leftPillar.translate(-0.82, -0.2, 0);
@@ -186,17 +199,17 @@ export class ArchitectureScene {
     this._registerSculpture({
       centerProgress: 0.0,
       geometry: buildFracturableGeometry(mergeSimpleGeometries(heroParts), 3),
-      colorA: '#F5F0E6',
-      colorB: '#E2DDD2',
-      accent: '#FF5A36',
-      darkColorA: '#2A292E',
-      darkColorB: '#1E1E23',
-      darkAccent: '#E06D53',
+      colorA: "#F5F0E6",
+      colorB: "#E2DDD2",
+      accent: "#FF5A36",
+      darkColorA: "#2A292E",
+      darkColorB: "#1E1E23",
+      darkAccent: "#E06D53",
       baseScale: 1.0,
       colliderRadius: 1.55,
     });
 
-    // 1: Experience @ TCS — Concurrency Twin Columns & Balance Beam
+    // 1: Experience @ TCS - Concurrency Twin Columns & Balance Beam
     const expParts = [];
     const colA = new THREE.CylinderGeometry(0.42, 0.48, 2.5, 14, 6);
     colA.translate(-0.72, -0.1, 0);
@@ -218,17 +231,17 @@ export class ArchitectureScene {
     this._registerSculpture({
       centerProgress: 0.25,
       geometry: buildFracturableGeometry(mergeSimpleGeometries(expParts), 3),
-      colorA: '#EDF2FB',
-      colorB: '#D8E3F8',
-      accent: '#2563EB',
-      darkColorA: '#232836',
-      darkColorB: '#1A1F2B',
-      darkAccent: '#5B8DEF',
+      colorA: "#EDF2FB",
+      colorB: "#D8E3F8",
+      accent: "#2563EB",
+      darkColorA: "#232836",
+      darkColorB: "#1A1F2B",
+      darkAccent: "#5B8DEF",
       baseScale: 0.98,
       colliderRadius: 1.5,
     });
 
-    // 2: Projects — Breakable Architectural Showcase Plinths
+    // 2: Projects - Breakable Architectural Showcase Plinths
     const projParts = [];
     for (let i = 0; i < 3; i++) {
       const slab = new THREE.BoxGeometry(1.75 - i * 0.24, 1.05, 0.34, 5, 3, 1);
@@ -241,17 +254,17 @@ export class ArchitectureScene {
     this._registerSculpture({
       centerProgress: 0.52,
       geometry: buildFracturableGeometry(mergeSimpleGeometries(projParts), 3),
-      colorA: '#FFF3EE',
-      colorB: '#F8DFD6',
-      accent: '#FF5A36',
-      darkColorA: '#2E2523',
-      darkColorB: '#221B19',
-      darkAccent: '#E06D53',
+      colorA: "#FFF3EE",
+      colorB: "#F8DFD6",
+      accent: "#FF5A36",
+      darkColorA: "#2E2523",
+      darkColorB: "#221B19",
+      darkAccent: "#E06D53",
       baseScale: 1.02,
       colliderRadius: 1.55,
     });
 
-    // 3: Skills & Education — Tactile Ceramic Totem Stack
+    // 3: Skills & Education - Tactile Ceramic Totem Stack
     const skillParts = [];
     const baseDisc = new THREE.CylinderGeometry(1.05, 1.15, 0.44, 18, 2);
     baseDisc.translate(0, -1.15, 0);
@@ -269,17 +282,17 @@ export class ArchitectureScene {
     this._registerSculpture({
       centerProgress: 0.77,
       geometry: buildFracturableGeometry(mergeSimpleGeometries(skillParts), 3),
-      colorA: '#ECF7F2',
-      colorB: '#D6EFE4',
-      accent: '#10B981',
-      darkColorA: '#1F2A26',
-      darkColorB: '#18211E',
-      darkAccent: '#34B38A',
+      colorA: "#ECF7F2",
+      colorB: "#D6EFE4",
+      accent: "#10B981",
+      darkColorA: "#1F2A26",
+      darkColorB: "#18211E",
+      darkAccent: "#34B38A",
       baseScale: 1.0,
       colliderRadius: 1.45,
     });
 
-    // 4: Contact — Studio Seal Medallion
+    // 4: Contact - Studio Seal Medallion
     const contactParts = [];
     const sealRing = new THREE.TorusGeometry(0.95, 0.22, 12, 24);
     contactParts.push(sealRing);
@@ -290,13 +303,16 @@ export class ArchitectureScene {
 
     this._registerSculpture({
       centerProgress: 1.0,
-      geometry: buildFracturableGeometry(mergeSimpleGeometries(contactParts), 3),
-      colorA: '#FEF7E8',
-      colorB: '#F5E7C6',
-      accent: '#F59E0B',
-      darkColorA: '#2C271E',
-      darkColorB: '#201C16',
-      darkAccent: '#E5A93C',
+      geometry: buildFracturableGeometry(
+        mergeSimpleGeometries(contactParts),
+        3,
+      ),
+      colorA: "#FEF7E8",
+      colorB: "#F5E7C6",
+      accent: "#F59E0B",
+      darkColorA: "#2C271E",
+      darkColorB: "#201C16",
+      darkAccent: "#E5A93C",
       baseScale: 1.0,
       colliderRadius: 1.35,
     });
@@ -368,12 +384,12 @@ export class ArchitectureScene {
 
     const geometry = buildFracturableGeometry(mergeSimpleGeometries(parts), 3);
     const material = this._createMaterial({
-      colorA: '#F5F0E6',
-      colorB: '#E2DDD2',
-      accent: '#FF5A36',
-      darkColorA: '#2A292E',
-      darkColorB: '#1E1E23',
-      darkAccent: '#E06D53',
+      colorA: "#F5F0E6",
+      colorB: "#E2DDD2",
+      accent: "#FF5A36",
+      darkColorA: "#2A292E",
+      darkColorB: "#1E1E23",
+      darkAccent: "#E06D53",
     });
 
     const mesh = new THREE.Mesh(geometry, material);
@@ -392,7 +408,10 @@ export class ArchitectureScene {
   }
 
   triggerFractureImpulse(strength = 0.95) {
-    this.notFoundImpulse = Math.min(1.25, Math.max(this.notFoundImpulse, strength));
+    this.notFoundImpulse = Math.min(
+      1.25,
+      Math.max(this.notFoundImpulse, strength),
+    );
   }
 
   update({
@@ -422,25 +441,34 @@ export class ArchitectureScene {
       this.notFoundImpulse *= reducedMotion ? 0.75 : 0.91;
       if (this.notFoundImpulse < 0.002) this.notFoundImpulse = 0;
 
-      const velShock = reducedMotion ? 0 : Math.min(Math.abs(scrollVelocity) * 0.25, 0.45);
-      const targetFracture = (reducedMotion ? this.notFoundImpulse * 0.18 : this.notFoundImpulse) + velShock;
+      const velShock = reducedMotion
+        ? 0
+        : Math.min(Math.abs(scrollVelocity) * 0.25, 0.45);
+      const targetFracture =
+        (reducedMotion ? this.notFoundImpulse * 0.18 : this.notFoundImpulse) +
+        velShock;
       nf.currentFracture += (targetFracture - nf.currentFracture) * 0.16;
 
       nf.mesh.position.set(
         isNarrow ? 0.0 : 2.1,
-        Math.sin(time * 0.75) * (reducedMotion ? 0.02 : 0.1) + pointer.y * (reducedMotion ? 0.03 : 0.12),
-        -0.35
+        Math.sin(time * 0.75) * (reducedMotion ? 0.02 : 0.1) +
+          pointer.y * (reducedMotion ? 0.03 : 0.12),
+        -0.35,
       );
       nf.mesh.scale.setScalar(nf.baseScale * (isNarrow ? 0.72 : 1.0));
 
-      const targetRotY = pointer.x * (reducedMotion ? 0.1 : 0.42) + Math.sin(time * 0.4) * (reducedMotion ? 0.02 : 0.1);
+      const targetRotY =
+        pointer.x * (reducedMotion ? 0.1 : 0.42) +
+        Math.sin(time * 0.4) * (reducedMotion ? 0.02 : 0.1);
       const targetRotX = -pointer.y * (reducedMotion ? 0.06 : 0.24);
       nf.mesh.rotation.y += (targetRotY - nf.mesh.rotation.y) * 0.08;
       nf.mesh.rotation.x += (targetRotX - nf.mesh.rotation.x) * 0.08;
 
       nf.material.uniforms.uTime.value = time;
       nf.material.uniforms.uFracture.value = nf.currentFracture;
-      nf.material.uniforms.uScrollVelocity.value = reducedMotion ? 0 : scrollVelocity;
+      nf.material.uniforms.uScrollVelocity.value = reducedMotion
+        ? 0
+        : scrollVelocity;
       nf.material.uniforms.uPointer.value.set(pointer.x, pointer.y);
       nf.material.uniforms.uHover.value = 1.0;
       nf.material.uniforms.uThemeMix.value = themeMix;
@@ -449,7 +477,8 @@ export class ArchitectureScene {
       nf.worldCenter.copy(nf.mesh.position);
       return {
         position: nf.worldCenter,
-        radius: nf.colliderRadius * scaleFactor * (1 - nf.currentFracture * 0.2),
+        radius:
+          nf.colliderRadius * scaleFactor * (1 - nf.currentFracture * 0.2),
       };
     }
 
@@ -472,7 +501,9 @@ export class ArchitectureScene {
       if (!item.mesh.visible) continue;
 
       // Velocity fracture: scrolling fast physically fractures even the active sculpture!
-      const velShock = reducedMotion ? 0 : Math.min(Math.abs(scrollVelocity) * 0.35, 0.72);
+      const velShock = reducedMotion
+        ? 0
+        : Math.min(Math.abs(scrollVelocity) * 0.35, 0.72);
       const targetFracture = Math.pow(normDist, 1.35) * 1.15 + velShock;
       item.currentFracture += (targetFracture - item.currentFracture) * 0.14;
 
@@ -480,21 +511,27 @@ export class ArchitectureScene {
       const signedOffset = (item.centerProgress - scrollProgress) * 12.0;
       item.mesh.position.set(
         anchorX + pointer.x * (reducedMotion ? 0.05 : 0.22),
-        signedOffset * 0.45 + Math.sin(time * 0.7 + i) * (reducedMotion ? 0.02 : 0.11),
-        -0.4 - normDist * 1.2
+        signedOffset * 0.45 +
+          Math.sin(time * 0.7 + i) * (reducedMotion ? 0.02 : 0.11),
+        -0.4 - normDist * 1.2,
       );
 
-      item.mesh.scale.setScalar(item.baseScale * scaleFactor * (0.65 + 0.35 * visibility));
+      item.mesh.scale.setScalar(
+        item.baseScale * scaleFactor * (0.65 + 0.35 * visibility),
+      );
 
       // Tactile pointer-reactive tilt
       const targetRotY = pointer.x * 0.38 + Math.sin(time * 0.35 + i) * 0.16;
-      const targetRotX = -pointer.y * 0.25 + (scrollProgress - item.centerProgress) * 1.6;
+      const targetRotX =
+        -pointer.y * 0.25 + (scrollProgress - item.centerProgress) * 1.6;
       item.mesh.rotation.y += (targetRotY - item.mesh.rotation.y) * 0.08;
       item.mesh.rotation.x += (targetRotX - item.mesh.rotation.x) * 0.08;
 
       item.material.uniforms.uTime.value = time;
       item.material.uniforms.uFracture.value = item.currentFracture;
-      item.material.uniforms.uScrollVelocity.value = reducedMotion ? 0 : scrollVelocity;
+      item.material.uniforms.uScrollVelocity.value = reducedMotion
+        ? 0
+        : scrollVelocity;
       item.material.uniforms.uPointer.value.set(pointer.x, pointer.y);
       item.material.uniforms.uHover.value = Math.max(0, 1 - normDist);
       item.material.uniforms.uThemeMix.value = themeMix;
@@ -505,7 +542,10 @@ export class ArchitectureScene {
         item.worldCenter.copy(item.mesh.position);
         activeCollider = {
           position: item.worldCenter,
-          radius: item.colliderRadius * scaleFactor * (1 - item.currentFracture * 0.25),
+          radius:
+            item.colliderRadius *
+            scaleFactor *
+            (1 - item.currentFracture * 0.25),
         };
       }
     }

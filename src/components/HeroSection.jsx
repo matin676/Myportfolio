@@ -70,7 +70,7 @@ export default function HeroSection({
             </h1>
 
             <p className="hero-subtitle" data-reveal="hero">
-              <strong>{PROFILE.role}</strong> — {PROFILE.tagline}
+              <strong>{PROFILE.role}</strong> - {PROFILE.tagline}
             </p>
 
             {/* Kinetic SVG editorial rule & mask ornament */}

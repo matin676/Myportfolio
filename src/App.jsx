@@ -1,57 +1,60 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SECTIONS } from './data/portfolioData.js';
-import { createScrollController } from './utils/scrollController.js';
-import { copyTextToClipboard } from './utils/clipboard.js';
-import WebGLStage from './components/WebGLStage.jsx';
-import CustomCursor from './components/CustomCursor.jsx';
-import ScrollProgressHUD from './components/ScrollProgressHUD.jsx';
-import HeroSection from './components/HeroSection.jsx';
-import ExperienceSection from './components/ExperienceSection.jsx';
-import ProjectsSection from './components/ProjectsSection.jsx';
-import SkillsEducationSection from './components/SkillsEducationSection.jsx';
-import FooterSection from './components/FooterSection.jsx';
-import CaseStudyDrawer from './components/CaseStudyDrawer.jsx';
-import NotFoundPage from './components/NotFoundPage.jsx';
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SECTIONS } from "./data/portfolioData.js";
+import { createScrollController } from "./utils/scrollController.js";
+import { copyTextToClipboard } from "./utils/clipboard.js";
+import WebGLStage from "./components/WebGLStage.jsx";
+import CustomCursor from "./components/CustomCursor.jsx";
+import ScrollProgressHUD from "./components/ScrollProgressHUD.jsx";
+import HeroSection from "./components/HeroSection.jsx";
+import ExperienceSection from "./components/ExperienceSection.jsx";
+import ProjectsSection from "./components/ProjectsSection.jsx";
+import SkillsEducationSection from "./components/SkillsEducationSection.jsx";
+import FooterSection from "./components/FooterSection.jsx";
+import CaseStudyDrawer from "./components/CaseStudyDrawer.jsx";
+import NotFoundPage from "./components/NotFoundPage.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const THEME_STORAGE_KEY = 'matin-portfolio-theme';
+const THEME_STORAGE_KEY = "matin-portfolio-theme";
 const HOME_TITLE =
-  'Matin Imam — Software & Creative Developer | Java, Spring Boot, React, Three.js & GLSL';
-const NOT_FOUND_TITLE = '404 — Matin Imam';
+  "Matin Imam - Software & Creative Developer | Java, Spring Boot, React, Three.js & GLSL";
+const NOT_FOUND_TITLE = "404 - Matin Imam";
 
 function isValidHomePath(pathname) {
-  const clean = (pathname || '/').replace(/\/+$/, '') || '/';
-  return clean === '/' || clean === '/index.html';
+  const clean = (pathname || "/").replace(/\/+$/, "") || "/";
+  return clean === "/" || clean === "/index.html";
 }
 
 function getInitialMotionState() {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return { reduced: false, reason: null };
   }
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
   if (prefersReduced) {
-    return { reduced: true, reason: 'reduced-motion' };
+    return { reduced: true, reason: "reduced-motion" };
   }
   const lowCores =
-    typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2;
+    typeof navigator.hardwareConcurrency === "number" &&
+    navigator.hardwareConcurrency <= 2;
   if (lowCores) {
-    return { reduced: true, reason: 'device' };
+    return { reduced: true, reason: "device" };
   }
   return { reduced: false, reason: null };
 }
 
 function getInitialTheme() {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === "undefined") return "light";
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (saved === "light" || saved === "dark") return saved;
   } catch {
     // Ignore storage read errors
   }
-  return 'light';
+  return "light";
 }
 
 export default function App() {
@@ -67,11 +70,11 @@ export default function App() {
   const [liteReason, setLiteReason] = useState(initialMotion.reason);
   const [theme, setTheme] = useState(getInitialTheme);
   const [pathname, setPathname] = useState(() =>
-    typeof window === 'undefined' ? '/' : window.location.pathname
+    typeof window === "undefined" ? "/" : window.location.pathname,
   );
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
-  const [toastMsg, setToastMsg] = useState('');
+  const [toastMsg, setToastMsg] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
 
@@ -80,7 +83,7 @@ export default function App() {
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMsg(''), 2500);
+    toastTimerRef.current = window.setTimeout(() => setToastMsg(""), 2500);
   }, []);
 
   const registerHeader = useCallback((el) => {
@@ -97,8 +100,8 @@ export default function App() {
     const onPopState = () => {
       setPathname(window.location.pathname);
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   // Update document <title> and robots meta cleanly for 404 vs Home
@@ -106,7 +109,10 @@ export default function App() {
     document.title = isNotFound ? NOT_FOUND_TITLE : HOME_TITLE;
     const robotsMeta = document.querySelector('meta[name="robots"]');
     if (robotsMeta) {
-      robotsMeta.setAttribute('content', isNotFound ? 'noindex, nofollow' : 'index, follow');
+      robotsMeta.setAttribute(
+        "content",
+        isNotFound ? "noindex, nofollow" : "index, follow",
+      );
     }
     if (isNotFound) {
       setSelectedProject(null);
@@ -116,11 +122,11 @@ export default function App() {
 
   // Apply theme to DOM, meta theme-color, and running WebGL scene smoothly
   useEffect(() => {
-    const isDark = theme === 'dark';
+    const isDark = theme === "dark";
     document.documentElement.dataset.theme = theme;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#121214' : '#F7F5F0');
+      metaTheme.setAttribute("content", isDark ? "#121214" : "#F7F5F0");
     }
     if (webglRef.current) {
       webglRef.current.setTheme(isDark);
@@ -129,15 +135,15 @@ export default function App() {
 
   // React to live OS prefers-reduced-motion changes
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMotionChange = (e) => {
       setReducedMotion(e.matches);
-      setLiteReason(e.matches ? 'reduced-motion' : null);
+      setLiteReason(e.matches ? "reduced-motion" : null);
       webglRef.current?.setReducedMotion(e.matches, { manual: false });
       scrollCtrlRef.current?.setReducedMotion(e.matches);
     };
-    mq.addEventListener('change', onMotionChange);
-    return () => mq.removeEventListener('change', onMotionChange);
+    mq.addEventListener("change", onMotionChange);
+    return () => mq.removeEventListener("change", onMotionChange);
   }, []);
 
   // Initialize Lenis smooth scroll & GSAP editorial reveals
@@ -150,7 +156,7 @@ export default function App() {
 
         const idx = Math.min(
           SECTIONS.length - 1,
-          Math.max(0, Math.round(state.progress * (SECTIONS.length - 1)))
+          Math.max(0, Math.round(state.progress * (SECTIONS.length - 1))),
         );
         setActiveSection(idx);
       },
@@ -181,7 +187,7 @@ export default function App() {
         opacity: 0,
         duration: 0.9,
         stagger: 0.08,
-        ease: 'power3.out',
+        ease: "power3.out",
       });
 
       gsap.utils.toArray('[data-reveal="section"]').forEach((el) => {
@@ -189,10 +195,10 @@ export default function App() {
           y: 34,
           opacity: 0,
           duration: 0.75,
-          ease: 'power3.out',
+          ease: "power3.out",
           scrollTrigger: {
             trigger: el,
-            start: 'top 86%',
+            start: "top 86%",
             once: true,
           },
         });
@@ -211,20 +217,21 @@ export default function App() {
 
   const handleAutoLite = useCallback(() => {
     setReducedMotion(true);
-    setLiteReason('auto-fps');
+    setLiteReason("auto-fps");
     scrollCtrlRef.current?.setReducedMotion(true);
-    showToast('Auto-enabled Lite Mode for smooth frame rates');
+    showToast("Auto-enabled Lite Mode for smooth frame rates");
   }, [showToast]);
 
   const handleNavigate = useCallback(
     (sectionId) => {
       if (isNotFound) {
-        const targetHash = sectionId && sectionId !== 'hero' ? `/#${sectionId}` : '/';
-        window.history.pushState({}, '', targetHash);
-        setPathname('/');
+        const targetHash =
+          sectionId && sectionId !== "hero" ? `/#${sectionId}` : "/";
+        window.history.pushState({}, "", targetHash);
+        setPathname("/");
         window.requestAnimationFrame(() => {
           window.requestAnimationFrame(() => {
-            if (sectionId && sectionId !== 'hero') {
+            if (sectionId && sectionId !== "hero") {
               scrollCtrlRef.current?.scrollToSection(sectionId);
             } else {
               window.scrollTo(0, 0);
@@ -237,16 +244,18 @@ export default function App() {
       if (scrollCtrlRef.current) {
         scrollCtrlRef.current.scrollToSection(sectionId);
       } else {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+        document
+          .getElementById(sectionId)
+          ?.scrollIntoView({ behavior: "smooth" });
       }
     },
-    [isNotFound]
+    [isNotFound],
   );
 
   const handleToggleReducedMotion = useCallback(() => {
     setReducedMotion((prev) => {
       const next = !prev;
-      setLiteReason(next ? 'manual' : null);
+      setLiteReason(next ? "manual" : null);
       webglRef.current?.setReducedMotion(next, { manual: true });
       scrollCtrlRef.current?.setReducedMotion(next);
       return next;
@@ -255,7 +264,7 @@ export default function App() {
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
+      const next = prev === "dark" ? "light" : "dark";
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
@@ -283,13 +292,16 @@ export default function App() {
       if (ok) {
         setCopiedEmail(true);
         if (copiedTimerRef.current) window.clearTimeout(copiedTimerRef.current);
-        copiedTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2000);
+        copiedTimerRef.current = window.setTimeout(
+          () => setCopiedEmail(false),
+          2000,
+        );
         showToast(`Copied ${email} to clipboard`);
       } else {
         showToast(`Email: ${email}`);
       }
     },
-    [showToast]
+    [showToast],
   );
 
   return (
@@ -300,7 +312,7 @@ export default function App() {
 
       <WebGLStage
         reducedMotion={reducedMotion}
-        isDark={theme === 'dark'}
+        isDark={theme === "dark"}
         notFoundMode={isNotFound}
         headerElementsRef={headerElsRef}
         webglRef={webglRef}
