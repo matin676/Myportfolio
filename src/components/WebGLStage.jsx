@@ -35,6 +35,7 @@ function WebGLCanvasHost({
   onContextLost,
   onContextRestored,
   onSceneError,
+  onReady,
 }) {
   const hostRef = useRef(null);
   const initialReducedRef = useRef(reducedMotion);
@@ -45,12 +46,14 @@ function WebGLCanvasHost({
     onContextLost,
     onContextRestored,
     onSceneError,
+    onReady,
   });
   callbacksRef.current = {
     onAutoLite,
     onContextLost,
     onContextRestored,
     onSceneError,
+    onReady,
   };
 
   const [renderCrash, setRenderCrash] = useState(null);
@@ -72,6 +75,7 @@ function WebGLCanvasHost({
         onAutoLite: () => callbacksRef.current.onAutoLite?.(),
         onContextLost: () => callbacksRef.current.onContextLost?.(),
         onContextRestored: () => callbacksRef.current.onContextRestored?.(),
+        onReady: () => callbacksRef.current.onReady?.(),
         onError: (err) => {
           callbacksRef.current.onSceneError?.(err);
           setRenderCrash(err instanceof Error ? err : new Error('WebGL render error'));
@@ -108,6 +112,7 @@ export default function WebGLStage({
   headerElementsRef,
   webglRef,
   onAutoLite,
+  onReady,
 }) {
   const [retryKey, setRetryKey] = useState(0);
   const [status, setStatus] = useState('active'); // 'active' | 'context-lost' | 'error'
@@ -148,7 +153,11 @@ export default function WebGLStage({
           onAutoLite={onAutoLite}
           onContextLost={() => setStatus('context-lost')}
           onContextRestored={() => setStatus('active')}
-          onSceneError={() => setStatus('error')}
+          onReady={() => onReady?.()}
+          onSceneError={() => {
+            setStatus('error');
+            onReady?.();
+          }}
         />
       </WebGLErrorBoundary>
 

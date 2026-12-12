@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react';
+import { getProjectPrimaryAction } from '../data/portfolioData.js';
+import { safeHref } from '../utils/url.js';
 
 /**
  * Tactile slide-over Case Study drawer with Escape dismissal, backdrop click,
@@ -13,7 +15,6 @@ export default function CaseStudyDrawer({ project, onClose }) {
     if (!project) return undefined;
 
     prevFocusRef.current = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     // Focus the close button on open
@@ -51,7 +52,7 @@ export default function CaseStudyDrawer({ project, onClose }) {
     return () => {
       window.cancelAnimationFrame(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = '';
       if (prevFocusRef.current && typeof prevFocusRef.current.focus === 'function') {
         prevFocusRef.current.focus();
       }
@@ -142,26 +143,22 @@ export default function CaseStudyDrawer({ project, onClose }) {
         </div>
 
         <div className="drawer-footer">
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="project-link-btn project-link-btn--primary"
-            >
-              <span>Open Live Demo</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          <a
-            href={project.codeUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="project-link-btn"
-          >
-            <span>View Source on GitHub</span>
-            <span aria-hidden="true">↗</span>
-          </a>
+          {(() => {
+            const action = getProjectPrimaryAction(project);
+            const href = action ? safeHref(action.href) : null;
+            if (!href) return null;
+            return (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="project-link-btn project-link-btn--primary"
+              >
+                <span>{action.label}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            );
+          })()}
         </div>
       </aside>
     </div>

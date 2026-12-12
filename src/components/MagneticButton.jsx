@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { safeHref } from '../utils/url.js';
 
 /**
  * Tactile magnetic button/link with damped rAF pointer follow,
@@ -131,13 +132,15 @@ export default function MagneticButton({
     </>
   );
 
-  if (href) {
+  const safeUrl = href ? safeHref(href, { allowMailto: true }) : null;
+
+  if (safeUrl) {
     return (
       <a
         ref={ref}
-        href={href}
+        href={safeUrl}
         target={external ? '_blank' : undefined}
-        rel={external ? 'noreferrer noopener' : undefined}
+        rel={external ? 'noopener noreferrer' : undefined}
         download={download}
         className={classes}
         data-magnetic="true"

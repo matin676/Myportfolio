@@ -56,6 +56,15 @@ export function createScrollController({
     });
   };
 
+  const scrollToTop = () => {
+    if (isReduced) {
+      lenis.scrollTo(0, { immediate: true });
+      window.scrollTo(0, 0);
+    } else {
+      lenis.scrollTo(0, { duration: 1.15 });
+    }
+  };
+
   const setReducedMotion = (reduced) => {
     isReduced = reduced;
     lenis.options.smoothWheel = !reduced;
@@ -67,10 +76,46 @@ export function createScrollController({
       lenis.stop();
     } else {
       lenis.start();
+      lenis.resize();
     }
   };
 
+  const refresh = () => {
+    lenis.resize();
+    ScrollTrigger.refresh(true);
+  };
+
+  let resizeObserver = null;
+  let refreshDebounceTimer = 0;
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const scheduleResizeSync = () => {
+      lenis.resize();
+      if (refreshDebounceTimer) {
+        window.clearTimeout(refreshDebounceTimer);
+      }
+      refreshDebounceTimer = window.setTimeout(() => {
+        refreshDebounceTimer = 0;
+        lenis.resize();
+        ScrollTrigger.refresh();
+      }, 120);
+    };
+
+    resizeObserver = new ResizeObserver(scheduleResizeSync);
+    if (document.body) {
+      resizeObserver.observe(document.body);
+    }
+    const mainEl = document.getElementById('main-content');
+    if (mainEl) {
+      resizeObserver.observe(mainEl);
+    }
+  }
+
   const destroy = () => {
+    if (refreshDebounceTimer) {
+      window.clearTimeout(refreshDebounceTimer);
+    }
+    resizeObserver?.disconnect();
     gsap.ticker.remove(tick);
     lenis.destroy();
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
@@ -80,8 +125,10 @@ export function createScrollController({
     lenis,
     state,
     scrollToSection,
+    scrollToTop,
     setReducedMotion,
     setPaused,
+    refresh,
     destroy,
   };
 }

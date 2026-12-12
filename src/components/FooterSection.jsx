@@ -1,22 +1,23 @@
 import React from 'react';
 import { PROFILE } from '../data/portfolioData.js';
+import { safeHref } from '../utils/url.js';
 import MagneticButton from './MagneticButton.jsx';
 
 export default function FooterSection({
   registerHeader,
-  onNavigate,
   reducedMotion,
 }) {
   return (
-    <footer id="contact" className="footer-section">
+    <footer id="contact" className="footer-section" aria-labelledby="contact-heading">
       <div className="container">
         <div className="studio-card footer-card" data-reveal="section">
           <div>
             <div className="eyebrow">
-              <span className="eyebrow-dot" style={{ background: 'var(--ochre)' }} />
+              <span className="eyebrow-dot" style={{ background: 'var(--ochre)' }} aria-hidden="true" />
               <span>05 / Open for Collaboration</span>
             </div>
             <h2
+              id="contact-heading"
               ref={registerHeader}
               className="section-title"
               style={{ marginTop: '0.65rem', maxWidth: '16ch' }}
@@ -49,29 +50,26 @@ export default function FooterSection({
             >
               View / Download CV
             </MagneticButton>
-
-            <MagneticButton
-              variant="secondary"
-              reducedMotion={reducedMotion}
-              onClick={() => onNavigate('hero')}
-            >
-              Back to Top
-            </MagneticButton>
           </div>
 
           <div className="hero-links-strip">
-            {PROFILE.links.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-                rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
-                className="tactile-tag"
-              >
-                <span>{link.label}</span>
-                <span style={{ color: 'var(--ink-muted)' }}>↗</span>
-              </a>
-            ))}
+            {PROFILE.links.map((link) => {
+              const href = safeHref(link.href, { allowMailto: true });
+              if (!href) return null;
+              const isMail = href.startsWith('mailto:');
+              return (
+                <a
+                  key={link.label}
+                  href={href}
+                  target={isMail ? undefined : '_blank'}
+                  rel={isMail ? undefined : 'noopener noreferrer'}
+                  className="tactile-tag"
+                >
+                  <span>{link.label}</span>
+                  <span style={{ color: 'var(--ink-muted)' }}>↗</span>
+                </a>
+              );
+            })}
           </div>
 
           <div className="footer-bottom-bar">

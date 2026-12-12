@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { PROJECTS } from '../data/portfolioData.js';
+import { getProjectPrimaryAction, PROJECTS } from '../data/portfolioData.js';
+import { safeHref } from '../utils/url.js';
 
 function ProjectArchitecturalSVG({ type, accent, active }) {
   const stroke = 'var(--ink)';
@@ -13,6 +14,8 @@ function ProjectArchitecturalSVG({ type, accent, active }) {
       style={{
         width: '100%',
         height: 'auto',
+        aspectRatio: '220 / 140',
+        display: 'block',
         borderRadius: '16px',
         background: 'var(--svg-stage-bg)',
         border: '1px solid var(--border-subtle)',
@@ -107,15 +110,15 @@ export default function ProjectsSection({
   };
 
   return (
-    <section id="projects" className="section-block">
+    <section id="projects" className="section-block" aria-labelledby="projects-heading">
       <div className="container">
         <div className="section-header-row">
           <div>
             <div className="eyebrow">
-              <span className="eyebrow-dot" style={{ background: 'var(--terracotta)' }} />
+              <span className="eyebrow-dot" style={{ background: 'var(--terracotta)' }} aria-hidden="true" />
               <span>03 / Featured Artifacts</span>
             </div>
-            <h2 ref={registerHeader} className="section-title">
+            <h2 id="projects-heading" ref={registerHeader} className="section-title">
               Selected <span className="serif-italic">Builds</span> &amp; Experiments
             </h2>
           </div>
@@ -171,32 +174,30 @@ export default function ProjectsSection({
                     <button
                       type="button"
                       className="project-link-btn project-link-btn--primary"
+                      aria-label={`View case study for ${project.title}`}
                       onClick={() => onSelectProject?.(project)}
                     >
                       <span>View Case Study</span>
                       <span aria-hidden="true">→</span>
                     </button>
 
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="project-link-btn"
-                      >
-                        <span>Live Demo</span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    )}
-                    <a
-                      href={project.codeUrl}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="project-link-btn"
-                    >
-                      <span>Source Code</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                    {(() => {
+                      const action = getProjectPrimaryAction(project);
+                      const href = action ? safeHref(action.href) : null;
+                      if (!href) return null;
+                      return (
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-link-btn"
+                          aria-label={`${action.label} for ${project.title}`}
+                        >
+                          <span>{action.label}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      );
+                    })()}
                   </div>
                 </div>
 

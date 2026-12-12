@@ -3,15 +3,15 @@ import { EDUCATION_AND_HIGHLIGHTS, SKILLS } from '../data/portfolioData.js';
 
 export default function SkillsEducationSection({ registerHeader }) {
   return (
-    <section id="skills" className="section-block">
+    <section id="skills" className="section-block" aria-labelledby="skills-heading">
       <div className="container">
         <div className="section-header-row">
           <div>
             <div className="eyebrow">
-              <span className="eyebrow-dot" style={{ background: 'var(--sage)' }} />
+              <span className="eyebrow-dot" style={{ background: 'var(--sage)' }} aria-hidden="true" />
               <span>04 / Toolkit &amp; Credentials</span>
             </div>
-            <h2 ref={registerHeader} className="section-title">
+            <h2 id="skills-heading" ref={registerHeader} className="section-title">
               Engineering <span className="serif-italic">Craft</span> &amp; Foundations
             </h2>
           </div>
@@ -24,10 +24,10 @@ export default function SkillsEducationSection({ registerHeader }) {
         <div className="skills-layout">
           {SKILLS.map((group) => (
             <div key={group.category} className="studio-card skill-group-card" data-reveal="section">
-              <div className="eyebrow">
-                <span className="eyebrow-dot" style={{ background: group.accent }} />
+              <h3 className="eyebrow" style={{ margin: 0 }}>
+                <span className="eyebrow-dot" style={{ background: group.accent }} aria-hidden="true" />
                 <span>{group.category}</span>
-              </div>
+              </h3>
               <div className="skill-chip-grid">
                 {group.items.map((item) => (
                   <span key={item} className="skill-chip">

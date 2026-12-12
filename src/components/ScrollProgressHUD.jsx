@@ -105,6 +105,7 @@ export default function ScrollProgressHUD({
         <a
           href="#hero"
           className="hud-brand"
+          aria-label="Matin Imam — Return to Studio Hero"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('hero');
@@ -150,6 +151,7 @@ export default function ScrollProgressHUD({
             onMouseMove={handlePillMove}
             onMouseLeave={handlePillLeave}
             onClick={handleBurstClick}
+            aria-label="Release interactive 3D spheres"
             title="Gently release translucent 3D spheres"
           >
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -167,6 +169,7 @@ export default function ScrollProgressHUD({
             onMouseLeave={handlePillLeave}
             onClick={onToggleReducedMotion}
             aria-pressed={reducedMotion}
+            aria-label={reducedMotion ? 'Disable Lite Mode' : 'Enable Lite Mode'}
             title={
               liteReason === 'auto-fps'
                 ? 'Lite Mode enabled automatically for smooth frame rates (click to override)'
@@ -218,7 +221,7 @@ export default function ScrollProgressHUD({
         </div>
       </header>
 
-      <aside className="compass-progress" aria-label="Scroll progress indicator">
+      <aside className="compass-progress" aria-label="Scroll progress indicator" aria-live="off">
         <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
           <circle
             cx="19"

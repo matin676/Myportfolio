@@ -261,6 +261,19 @@ export const PROJECTS = [
   },
 ];
 
+export function getProjectPrimaryAction(project) {
+  if (!project) return null;
+  const liveHref = typeof project.liveUrl === "string" ? project.liveUrl.trim() : "";
+  if (liveHref) {
+    return { href: liveHref, label: "Live Demo" };
+  }
+  const repoHref = typeof project.codeUrl === "string" ? project.codeUrl.trim() : "";
+  if (repoHref) {
+    return { href: repoHref, label: "Source Code" };
+  }
+  return null;
+}
+
 export const SKILLS = [
   {
     category: "Languages & WebGL",

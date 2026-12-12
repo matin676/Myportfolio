@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Temporarily Unavailable — Matin Imam</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f5f0;
+      --stone: #ede9df;
+      --card: rgba(255, 253, 249, 0.92);
+      --ink: #18181b;
+      --muted: #52525b;
+      --accent: #ff5a36;
+      --cobalt: #2563eb;
+      --sage: #10b981;
+      --border: rgba(24, 24, 27, 0.13);
+      --pill: rgba(24, 24, 27, 0.05);
+      --shadow: 0 22px 48px -28px rgba(24, 24, 27, 0.2);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121214;
+        --stone: #18181b;
+        --card: rgba(31, 31, 36, 0.92);
+        --ink: #f5f2eb;
+        --muted: #a1a1aa;
+        --accent: #e06d53;
+        --cobalt: #5b8def;
+        --sage: #34b38a;
+        --border: rgba(245, 242, 235, 0.14);
+        --pill: rgba(245, 242, 235, 0.08);
+        --shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: clamp(1.25rem, 4vw, 3rem) 1rem;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 86% 14%, rgba(255, 90, 54, 0.12), transparent 36%),
+        radial-gradient(circle at 12% 84%, rgba(37, 99, 235, 0.1), transparent 38%);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(1.35rem, 3.5vw, 2.25rem);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    h1 {
+      margin: 0.6rem 0 0.75rem;
+      font-size: clamp(1.85rem, 4.4vw, 2.9rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.35rem;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fffdf9;
+    }
+
+    .btn-secondary {
+      background: var(--pill);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+    }
+
+    .btn-copied {
+      border-color: var(--sage);
+      color: var(--sage);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    ul.list {
+      margin: 0.65rem 0 0;
+      padding-left: 1.15rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .project-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 0;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .project-list li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 12px;
+      background: var(--pill);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration-color: var(--border);
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.65rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.36rem 0.78rem;
+      border-radius: 999px;
+      background: var(--pill);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      text-decoration: none;
+    }
+
+    .meta-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--cobalt);
+      margin-bottom: 0.45rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <section class="card" aria-labelledby="err-heading">
+      <div class="eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        <span>500 · 502 · 503 · 504 — Service Notice</span>
+      </div>
+      <h1 id="err-heading">The interactive studio is temporarily unavailable.</h1>
+      <p>
+        An upstream server or gateway error interrupted the full 3D WebGL portfolio. You can retry loading the interactive app below, or browse Matin Imam&apos;s compact profile and direct links right here.
+      </p>
+
+      <div class="actions">
+        <button type="button" id="reload-page-btn" class="btn btn-primary">
+          Reload Page
+        </button>
+        <button type="button" id="copy-email-btn" class="btn btn-secondary" data-email="matinimam77@gmail.com">
+          Copy matinimam77@gmail.com
+        </button>
+        <a href="/Matin_Imam_CV.pdf" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+          View / Download CV
+        </a>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="exp-heading">
+        <h2 id="exp-heading">Matin Imam — Experience</h2>
+        <div class="meta-line">Assistant System Engineer · Tata Consultancy Services (TCS) · Jan 2025 – Present · GIFT City, Gandhinagar</div>
+        <ul class="list">
+          <li>Built scalable Java &amp; Spring Boot REST APIs and automated webinar, faculty onboarding, and registration lifecycles via Zoom APIs.</li>
+          <li>Eliminated race conditions and duplicate redemptions under high concurrency using strict transaction integrity.</li>
+          <li>Refactored batch and notification pipelines with <code>CompletableFuture</code> async processing and load-balanced schedulers.</li>
+          <li>Tuned high-volume PostgreSQL queries across millions of records to sub-second execution with thread-safe caching.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="edu-heading">
+        <h2 id="edu-heading">Education &amp; Recognition</h2>
+        <ul class="list" style="margin-top: 0;">
+          <li><strong>B.E. in Computer Science &amp; Engineering</strong> — Government Engineering College, Patan (GTU, CGPA: 8.10 / 10.0, June 2024).</li>
+          <li><strong>SSIP Hackathon Finalist Team Lead</strong> — Led a 4-member team outperforming 100+ teams for DDO Bharuch.</li>
+          <li><strong>GDSC GECP Cloud Jam Facilitator</strong> — Mentored peers through cloud-native labs and deployments (2023–24).</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="work-heading">
+      <h2 id="work-heading">Selected Work</h2>
+      <ul class="project-list">
+        <li>
+          <strong>AI-Powered Hangman Game (2026)</strong>
+          <a href="https://hangman77.netlify.app/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+        </li>
+        <li>
+          <strong>OnlinePad — Real-Time Collaborative Scratchpad (2026)</strong>
+          <a href="https://matin676.github.io/online-pad/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+        </li>
+        <li>
+          <strong>Sticker Pro — Print-Ready Label Generator</strong>
+          <a href="https://matin676.github.io/sticker-generator/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+        </li>
+        <li>
+          <strong>ApnaPlayer — Web Music Application</strong>
+          <a href="https://apnaplayer.netlify.app/home" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+        </li>
+        <li>
+          <strong>Employee Management System (2026)</strong>
+          <a href="https://github.com/matin676/Employee_managment_system" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="links-heading">
+      <h2 id="links-heading">Direct Links</h2>
+      <div class="links-row">
+        <a class="pill" href="mailto:matinimam77@gmail.com">Email: matinimam77@gmail.com</a>
+        <a class="pill" href="https://github.com/matin676" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="pill" href="https://www.linkedin.com/in/matin-imam/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a class="pill" href="https://techtalesdev.blogspot.com/" target="_blank" rel="noopener noreferrer">Blog ↗</a>
+        <a class="pill" href="https://www.hackerrank.com/profile/matin77" target="_blank" rel="noopener noreferrer">HackerRank ↗</a>
+        <a class="pill" href="/Matin_Imam_CV.pdf" target="_blank" rel="noopener noreferrer">CV (PDF) ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var reloadBtn = document.getElementById('reload-page-btn');
+      if (reloadBtn) {
+        reloadBtn.addEventListener('click', function () {
+          window.location.reload();
+        });
+      }
+      var btn = document.getElementById('copy-email-btn');
+      if (!btn) return;
+      var email = btn.getAttribute('data-email') || 'matinimam77@gmail.com';
+      var defaultLabel = btn.textContent;
+      var resetTimer = 0;
+
+      function copyFallback(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        try {
+          ta.focus({ preventScroll: true });
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          return document.execCommand('copy');
+        } catch (e) {
+          return false;
+        } finally {
+          if (ta.parentNode) ta.parentNode.removeChild(ta);
+        }
+      }
+
+      btn.addEventListener('click', function () {
+        function markCopied() {
+          btn.textContent = 'Copied';
+          btn.classList.add('btn-copied');
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('btn-copied');
+          }, 2000);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(email).then(markCopied, function () {
+            if (copyFallback(email)) markCopied();
+          });
+        } else if (copyFallback(email)) {
+          markCopied();
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

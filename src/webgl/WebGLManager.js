@@ -20,6 +20,7 @@ export class WebGLManager {
       onContextLost,
       onContextRestored,
       onError,
+      onReady,
     } = {}
   ) {
     this.container = container;
@@ -30,6 +31,7 @@ export class WebGLManager {
     this.onContextLost = onContextLost;
     this.onContextRestored = onContextRestored;
     this.onError = onError;
+    this.onReady = onReady;
     this.disposed = false;
     this.themeMix = isDark ? 1.0 : 0.0;
     this.targetThemeMix = this.themeMix;
@@ -105,6 +107,9 @@ export class WebGLManager {
     this._paused = document.hidden;
     if (!this._paused) {
       this._rafId = requestAnimationFrame(this._animate);
+    }
+    if (this.onReady) {
+      this.onReady();
     }
   }
 

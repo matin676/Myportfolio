@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { PROFILE } from "../data/portfolioData.js";
+import { safeHref } from "../utils/url.js";
 import MagneticButton from "./MagneticButton.jsx";
 
 const CAREER_START_MS = new Date(2025, 0, 1, 0, 0, 0).getTime();
@@ -53,16 +54,16 @@ export default function HeroSection({
   }, [reducedMotion]);
 
   return (
-    <section id="hero" className="hero-section">
+    <section id="hero" className="hero-section" aria-labelledby="hero-heading">
       <div className="container">
         <div className="hero-grid">
           <div>
             <div className="eyebrow">
-              <span className="eyebrow-dot" />
+              <span className="eyebrow-dot" aria-hidden="true" />
               <span>{PROFILE.location} · Open Studio</span>
             </div>
 
-            <h1 ref={registerHeader} className="hero-title" data-reveal="hero">
+            <h1 id="hero-heading" ref={registerHeader} className="hero-title" data-reveal="hero">
               {PROFILE.name}
               <span className="hero-title-accent">
                 Creative &amp; Systems Engineer.
@@ -81,7 +82,7 @@ export default function HeroSection({
               <svg
                 viewBox="0 0 460 36"
                 fill="none"
-                style={{ width: "100%", height: "auto" }}
+                style={{ width: "100%", height: "auto", aspectRatio: "460 / 36", display: "block" }}
               >
                 <defs>
                   <clipPath id="hero-kinetic-mask">
@@ -167,26 +168,25 @@ export default function HeroSection({
             </div>
 
             <div className="hero-links-strip" data-reveal="hero">
-              {PROFILE.links.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target={
-                    link.href.startsWith("mailto:") ? undefined : "_blank"
-                  }
-                  rel={
-                    link.href.startsWith("mailto:")
-                      ? undefined
-                      : "noreferrer noopener"
-                  }
-                  className="tactile-tag"
-                >
-                  <span>{link.label}</span>
-                  <span style={{ color: "var(--ink-muted)" }}>
-                    · {link.handle}
-                  </span>
-                </a>
-              ))}
+              {PROFILE.links.map((link) => {
+                const href = safeHref(link.href, { allowMailto: true });
+                if (!href) return null;
+                const isMail = href.startsWith("mailto:");
+                return (
+                  <a
+                    key={link.label}
+                    href={href}
+                    target={isMail ? undefined : "_blank"}
+                    rel={isMail ? undefined : "noopener noreferrer"}
+                    className="tactile-tag"
+                  >
+                    <span>{link.label}</span>
+                    <span style={{ color: "var(--ink-muted)" }}>
+                      · {link.handle}
+                    </span>
+                  </a>
+                );
+              })}
             </div>
           </div>
 

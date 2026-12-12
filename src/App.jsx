@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SECTIONS } from "./data/portfolioData.js";
 import { createScrollController } from "./utils/scrollController.js";
 import { copyTextToClipboard } from "./utils/clipboard.js";
+import { registerPortfolioWebMcpTools } from "./utils/webMcp.js";
 import WebGLStage from "./components/WebGLStage.jsx";
 import CustomCursor from "./components/CustomCursor.jsx";
 import ScrollProgressHUD from "./components/ScrollProgressHUD.jsx";
@@ -14,13 +15,34 @@ import SkillsEducationSection from "./components/SkillsEducationSection.jsx";
 import FooterSection from "./components/FooterSection.jsx";
 import CaseStudyDrawer from "./components/CaseStudyDrawer.jsx";
 import NotFoundPage from "./components/NotFoundPage.jsx";
+import LoadingScreen from "./components/LoadingScreen.jsx";
+import BackToTopButton from "./components/BackToTopButton.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const THEME_STORAGE_KEY = "matin-portfolio-theme";
+const BOOT_SESSION_KEY = "matin-portfolio-booted";
 const HOME_TITLE =
-  "Matin Imam - Creative & Systems Engineer | Java, Spring Boot, React, Three.js & GLSL";
-const NOT_FOUND_TITLE = "404 - Matin Imam";
+  "Matin Imam — Creative & Systems Engineer | Java, Spring Boot, React, Three.js & GLSL";
+const NOT_FOUND_TITLE = "404 — Matin Imam";
+
+function hasBootedThisSession() {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.sessionStorage.getItem(BOOT_SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markBootedThisSession() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(BOOT_SESSION_KEY, "1");
+  } catch {
+    // Ignore sessionStorage errors
+  }
+}
 
 function isValidHomePath(pathname) {
   const clean = (pathname || "/").replace(/\/+$/, "") || "/";
@@ -61,24 +83,51 @@ export default function App() {
   const webglRef = useRef(null);
   const scrollCtrlRef = useRef(null);
   const compassControlRef = useRef(null);
+  const backToTopControlRef = useRef(null);
   const activeSectionRef = useRef(0);
   const headerElsRef = useRef([]);
   const lastCopyRef = useRef(0);
   const toastTimerRef = useRef(0);
   const copiedTimerRef = useRef(0);
 
+  const logBootDiagnostics = useCallback((phase) => {
+    if (!import.meta.env.DEV) return;
+    const mountedSections = document.querySelectorAll(
+      "main section, main footer",
+    ).length;
+    console.log(`[Portfolio Boot:${phase}]`, {
+      scrollHeight: document.documentElement.scrollHeight,
+      bodyOverflowY: window.getComputedStyle(document.body).overflowY,
+      lenisLimit: scrollCtrlRef.current?.lenis?.limit ?? null,
+      mountedSections,
+    });
+  }, []);
+
   const initialMotion = useRef(getInitialMotionState()).current;
+  const initialPathname = useRef(
+    typeof window === "undefined" ? "/" : window.location.pathname,
+  ).current;
+  const initialShouldLoad = useRef(
+    isValidHomePath(initialPathname) && !hasBootedThisSession(),
+  ).current;
+
   const [reducedMotion, setReducedMotion] = useState(initialMotion.reduced);
   const [liteReason, setLiteReason] = useState(initialMotion.reason);
   const [autoLiteBannerOpen, setAutoLiteBannerOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
-  const [pathname, setPathname] = useState(() =>
-    typeof window === "undefined" ? "/" : window.location.pathname,
-  );
+  const [pathname, setPathname] = useState(initialPathname);
   const [activeSection, setActiveSection] = useState(0);
   const [toastMsg, setToastMsg] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+
+  // Hero-ready first-load splash state
+  const [loaderMounted, setLoaderMounted] = useState(initialShouldLoad);
+  const [loaderLeaving, setLoaderLeaving] = useState(false);
+  const [loaderProgress, setLoaderProgress] = useState(initialShouldLoad ? 14 : 100);
+  const [loaderLabel, setLoaderLabel] = useState("Preparing typography…");
+  const [fontsSettled, setFontsSettled] = useState(!initialShouldLoad);
+  const [webglSettled, setWebglSettled] = useState(!initialShouldLoad);
 
   const isNotFound = !isValidHomePath(pathname);
 
@@ -148,13 +197,17 @@ export default function App() {
     return () => mq.removeEventListener("change", onMotionChange);
   }, []);
 
-  // Initialize Lenis smooth scroll & GSAP editorial reveals
+  // Initialize Lenis smooth scroll
   useEffect(() => {
     const scrollCtrl = createScrollController({
       reducedMotion: initialMotion.reduced,
       onScrollUpdate: (state) => {
         webglRef.current?.setScrollState(state);
         compassControlRef.current?.setProgress(state.progress);
+        backToTopControlRef.current?.setProgress(
+          state.progress,
+          window.scrollY || 0,
+        );
 
         const idx = Math.min(
           SECTIONS.length - 1,
@@ -167,6 +220,10 @@ export default function App() {
       },
     });
     scrollCtrlRef.current = scrollCtrl;
+
+    if (loaderMounted) {
+      scrollCtrl.setPaused(true);
+    }
 
     const syncTicker = () => {
       webglRef.current?.setScrollState(scrollCtrl.state);
@@ -182,43 +239,257 @@ export default function App() {
     };
   }, [initialMotion.reduced]);
 
-  // Run section reveal animations whenever Home view mounts
+  // Resilient section reveals: starts after preloader exits and never strands elements at opacity: 0
   useEffect(() => {
-    if (isNotFound || initialMotion.reduced) return undefined;
+    if (isNotFound || loaderMounted) return undefined;
+
+    const sectionNodes = Array.from(
+      document.querySelectorAll('[data-reveal="section"]'),
+    );
+
+    const ensureVisibleNow = (el) => {
+      if (!el || el.dataset.revealed === "1") return;
+      el.dataset.revealed = "1";
+      if (reducedMotion) {
+        gsap.set(el, { opacity: 1, y: 0, clearProps: "transform,opacity" });
+        return;
+      }
+      gsap.fromTo(
+        el,
+        { y: 24, opacity: 0.01 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.68,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        },
+      );
+    };
+
+    const sweepViewport = () => {
+      const cutoff = window.innerHeight * 0.96;
+      for (let i = 0; i < sectionNodes.length; i++) {
+        const el = sectionNodes[i];
+        if (el.dataset.revealed === "1") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= cutoff) {
+          ensureVisibleNow(el);
+        }
+      }
+    };
 
     const ctx = gsap.context(() => {
-      gsap.from('[data-reveal="hero"]', {
-        y: 26,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.08,
-        ease: "power3.out",
-      });
-
-      gsap.utils.toArray('[data-reveal="section"]').forEach((el) => {
-        gsap.from(el, {
-          y: 34,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 86%",
-            once: true,
+      if (!reducedMotion) {
+        gsap.fromTo(
+          '[data-reveal="hero"]',
+          { y: 18, opacity: 0.01 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            stagger: 0.06,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
           },
+        );
+      }
+
+      sectionNodes.forEach((el) => {
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 95%",
+          once: true,
+          onEnter: () => ensureVisibleNow(el),
+          onEnterBack: () => ensureVisibleNow(el),
         });
       });
-
-      ScrollTrigger.refresh();
     });
 
-    return () => ctx.revert();
-  }, [isNotFound, initialMotion.reduced]);
+    // IntersectionObserver + scroll fallback so rapid jumps never leave sections hidden
+    let observer = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (let i = 0; i < entries.length; i++) {
+            if (entries[i].isIntersecting) {
+              ensureVisibleNow(entries[i].target);
+              observer?.unobserve(entries[i].target);
+            }
+          }
+        },
+        { rootMargin: "0px 0px -4% 0px", threshold: 0.01 },
+      );
+      sectionNodes.forEach((el) => observer.observe(el));
+    }
 
-  // Pause Lenis background scroll while Case Study drawer is open
-  useEffect(() => {
+    const onScrollSweep = () => sweepViewport();
+    window.addEventListener("scroll", onScrollSweep, { passive: true });
+
+    // Resume Lenis, resize bounds, and refresh ScrollTrigger after preloader unmount
     scrollCtrlRef.current?.setPaused(Boolean(selectedProject));
-  }, [selectedProject]);
+    let rafId = window.requestAnimationFrame(() => {
+      scrollCtrlRef.current?.refresh();
+      sweepViewport();
+    });
+    const postExitTimer = window.setTimeout(() => {
+      scrollCtrlRef.current?.refresh();
+      sweepViewport();
+    }, 140);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(postExitTimer);
+      window.removeEventListener("scroll", onScrollSweep);
+      observer?.disconnect();
+      ctx.revert();
+      sectionNodes.forEach((el) => {
+        el.style.opacity = "";
+        el.style.transform = "";
+      });
+    };
+  }, [isNotFound, loaderMounted, reducedMotion]);
+
+  // Pause Lenis background scroll while Case Study drawer or first-load splash is open
+  useEffect(() => {
+    const locked = Boolean(selectedProject) || loaderMounted;
+    scrollCtrlRef.current?.setPaused(locked);
+    document.documentElement.classList.toggle("is-boot-locked", loaderMounted);
+
+    let rafId = 0;
+    if (!loaderMounted) {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      if (!selectedProject) {
+        rafId = window.requestAnimationFrame(() => {
+          scrollCtrlRef.current?.setPaused(false);
+          scrollCtrlRef.current?.refresh();
+          logBootDiagnostics("after-exit");
+        });
+      }
+    } else {
+      logBootDiagnostics("before-exit");
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      document.documentElement.classList.remove("is-boot-locked");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
+  }, [selectedProject, loaderMounted, logBootDiagnostics]);
+
+  // Mark session booted if landing directly on 404 so returning to / never replays loader
+  useEffect(() => {
+    if (!initialShouldLoad) {
+      markBootedThisSession();
+    }
+  }, [initialShouldLoad]);
+
+  // Milestone 1: Font readiness + 4.5s safety bypass
+  useEffect(() => {
+    if (!loaderMounted) return undefined;
+
+    let cancelled = false;
+    const markFonts = () => {
+      if (!cancelled) setFontsSettled(true);
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(markFonts, markFonts);
+    } else {
+      markFonts();
+    }
+
+    const safetyTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      setFontsSettled(true);
+      setWebglSettled(true);
+    }, 4500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(safetyTimer);
+    };
+  }, [loaderMounted]);
+
+  // Update progress milestones & dismiss after 2 settled rAFs with Hero layout in place
+  useEffect(() => {
+    if (!loaderMounted || loaderLeaving) return undefined;
+
+    if (fontsSettled && !webglSettled) {
+      setLoaderProgress(46);
+      setLoaderLabel("Warming 3D shaders…");
+      return undefined;
+    }
+
+    if (!fontsSettled && webglSettled) {
+      setLoaderProgress(58);
+      setLoaderLabel("Settling display fonts…");
+      return undefined;
+    }
+
+    if (!fontsSettled || !webglSettled) {
+      return undefined;
+    }
+
+    setLoaderProgress(88);
+    setLoaderLabel("Settling opening frame…");
+
+    let raf1 = 0;
+    let raf2 = 0;
+    let cancelled = false;
+
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        const heroEl = document.getElementById("hero");
+        if (heroEl) {
+          heroEl.getBoundingClientRect();
+        }
+        setLoaderProgress(100);
+        setLoaderLabel("Ready");
+        markBootedThisSession();
+        setLoaderLeaving(true);
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [loaderMounted, loaderLeaving, fontsSettled, webglSettled]);
+
+  // Unmount preloader DOM cleanly once exit transition finishes (never canceled by loaderLeaving update)
+  useEffect(() => {
+    if (!loaderMounted || !loaderLeaving) return undefined;
+
+    const fadeMs = reducedMotion ? 140 : 420;
+    const dismissTimer = window.setTimeout(() => {
+      setLoaderMounted(false);
+      if (document.activeElement === document.body) {
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+      }
+    }, fadeMs);
+
+    return () => {
+      window.clearTimeout(dismissTimer);
+    };
+  }, [loaderMounted, loaderLeaving, reducedMotion]);
+
+  const handleWebGLReady = useCallback(() => {
+    setWebglSettled(true);
+  }, []);
+
+  const handleSkipLoader = useCallback(() => {
+    setFontsSettled(true);
+    setWebglSettled(true);
+    setLoaderProgress(100);
+    setLoaderLabel("Ready");
+    markBootedThisSession();
+    setLoaderLeaving(true);
+  }, []);
 
   const handleAutoLite = useCallback(() => {
     setReducedMotion(true);
@@ -295,6 +566,47 @@ export default function App() {
     webglRef.current?.triggerBurstAtCenter();
   }, []);
 
+  const handleScrollToTop = useCallback(() => {
+    if (scrollCtrlRef.current) {
+      scrollCtrlRef.current.scrollToTop();
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+  }, [reducedMotion]);
+
+  // Register guarded WebMCP tools when browser exposes modelContext
+  useEffect(() => {
+    return registerPortfolioWebMcpTools({
+      onNavigate: handleNavigate,
+      onOpenProject: setSelectedProject,
+      onSetTheme: (mode) => {
+        setTheme((prev) => {
+          const next = mode === "toggle" ? (prev === "dark" ? "light" : "dark") : mode;
+          if (next !== "light" && next !== "dark") return prev;
+          try {
+            window.localStorage.setItem(THEME_STORAGE_KEY, next);
+          } catch {
+            // Ignore storage write errors
+          }
+          return next;
+        });
+      },
+      onSetReducedMotion: (mode) => {
+        setReducedMotion((prev) => {
+          const next = mode === "toggle" ? !prev : mode === "on";
+          setLiteReason(next ? "manual" : null);
+          if (!next) setAutoLiteBannerOpen(false);
+          webglRef.current?.setReducedMotion(next, { manual: true });
+          scrollCtrlRef.current?.setReducedMotion(next);
+          return next;
+        });
+      },
+    });
+  }, [handleNavigate]);
+
   const handleTriggerNotFoundFracture = useCallback(() => {
     webglRef.current?.triggerNotFoundFracture();
   }, []);
@@ -334,6 +646,7 @@ export default function App() {
         headerElementsRef={headerElsRef}
         webglRef={webglRef}
         onAutoLite={handleAutoLite}
+        onReady={handleWebGLReady}
       />
 
       <CustomCursor reducedMotion={reducedMotion} />
@@ -351,10 +664,9 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
       />
 
-      <main id="main-content" className="portfolio-shell">
+      <main id="main-content" tabIndex={-1} className="portfolio-shell">
         {isNotFound ? (
           <NotFoundPage
-            pathname={pathname}
             onGoHome={handleNavigate}
             onCopyEmail={handleCopyEmail}
             copiedEmail={copiedEmail}
@@ -380,12 +692,18 @@ export default function App() {
             <SkillsEducationSection registerHeader={registerHeader} />
             <FooterSection
               registerHeader={registerHeader}
-              onNavigate={handleNavigate}
               reducedMotion={reducedMotion}
             />
           </>
         )}
       </main>
+
+      <BackToTopButton
+        controlRef={backToTopControlRef}
+        hidden={Boolean(selectedProject) || loaderMounted || isNotFound}
+        onScrollTop={handleScrollToTop}
+        reducedMotion={reducedMotion}
+      />
 
       <CaseStudyDrawer
         project={selectedProject}
@@ -422,6 +740,16 @@ export default function App() {
         <div className="studio-toast" role="status" aria-live="polite">
           {toastMsg}
         </div>
+      )}
+
+      {loaderMounted && (
+        <LoadingScreen
+          progress={loaderProgress}
+          statusLabel={loaderLabel}
+          leaving={loaderLeaving}
+          reducedMotion={reducedMotion}
+          onSkip={handleSkipLoader}
+        />
       )}
     </>
   );

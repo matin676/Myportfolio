@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj
+4 0 obj << /Length 4804 >> stream
+BT /F2 20.0 Tf 0.090 0.090 0.110 rg 48.0 750.0 Td (MATIN IMAM) Tj ET
+BT /F1 10.0 Tf 0.320 0.320 0.360 rg 48.0 734.0 Td (Software & Creative Frontend Engineer | Gujarat, India) Tj ET
+BT /F1 8.6 Tf 0.250 0.250 0.280 rg 48.0 720.0 Td (matinimam77@gmail.com | devmatin.netlify.app | github.com/matin676 | linkedin.com/in/matin-imam) Tj ET
+BT /F2 10.5 Tf 0.850 0.320 0.180 rg 48.0 696.0 Td (WORK EXPERIENCE) Tj ET
+q 0.84 G 0.6 w 48 691.0 m 564 691.0 l S Q
+BT /F2 9.8 Tf 0.090 0.090 0.110 rg 48.0 678.0 Td (Assistant System Engineer - Tata Consultancy Services \(TCS\)) Tj ET
+BT /F1 8.6 Tf 0.320 0.320 0.360 rg 412.0 678.0 Td (Jan 2025 - Present | Gandhinagar) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 665.0 Td (- Built scalable RESTful APIs in Java & Spring Boot and automated end-to-end webinar,) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 653.6 Td (  faculty onboarding, and registration lifecycles via Zoom APIs.) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 642.2 Td (- Eliminated race conditions and duplicate redemptions under high concurrency using strict) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 630.8 Td (  transaction integrity.) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 619.4 Td (- Refactored batch & notification pipelines using CompletableFuture async processing and) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 608.0 Td (  load-balanced schedulers for peak throughput.) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 596.6 Td (- Tuned high-volume PostgreSQL queries across millions of records down to sub-second) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 585.2 Td (  execution with thread-safe caching.) Tj ET
+BT /F2 10.5 Tf 0.850 0.320 0.180 rg 48.0 559.8 Td (FEATURED PROJECTS) Tj ET
+q 0.84 G 0.6 w 48 554.8 m 564 554.8 l S Q
+BT /F2 9.2 Tf 0.090 0.090 0.110 rg 48.0 541.8 Td (AI-Powered Hangman Game \(2026\) | React, JavaScript, Gemini AI API, Prompt Engineering) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 530.3 Td (- Dynamic context-aware word and hint generation via Gemini AI API, Material Expressive) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 518.9 Td (  micro-interactions, and low-end device optimization \(hangman77.netlify.app\).) Tj ET
+BT /F2 9.2 Tf 0.090 0.090 0.110 rg 48.0 505.5 Td (OnlinePad \(2026\) | React, Vite, Firebase Cloud Firestore, React Router) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 494.0 Td (- Real-time collaborative scratchpad with live peer sync, presence counters, race-free) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 482.6 Td (  debounced auto-save with timestamp arbitration, Markdown preview, regex Find & Replace,) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 471.2 Td (  snapshots, QR sharing, and Zen Mode.) Tj ET
+BT /F2 9.2 Tf 0.090 0.090 0.110 rg 48.0 457.8 Td (Employee Management System \(2026\) | Spring Boot, Angular, TypeScript, PostgreSQL) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 446.3 Td (- Full-stack overhaul with Material You-inspired light UI, custom pill components, legacy) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 434.9 Td (  code cleanup, and low-end device responsiveness.) Tj ET
+BT /F2 9.2 Tf 0.090 0.090 0.110 rg 48.0 421.5 Td (Sticker Pro & ApnaPlayer | Vite, React, Tailwind CSS / MERN Stack) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 410.0 Td (- Sticker Pro: print-ready A4 label generator. ApnaPlayer: full-stack MERN web music) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 398.6 Td (  application.) Tj ET
+BT /F2 10.5 Tf 0.850 0.320 0.180 rg 48.0 373.2 Td (SKILLS) Tj ET
+q 0.84 G 0.6 w 48 368.2 m 564 368.2 l S Q
+BT /F1 8.9 Tf 0.160 0.160 0.180 rg 48.0 355.2 Td (Languages & WebGL: Java, JavaScript, TypeScript, GLSL, Three.js, React, Spring Boot, Spring,) Tj ET
+BT /F1 8.9 Tf 0.160 0.160 0.180 rg 48.0 343.4 Td (Angular) Tj ET
+BT /F1 8.9 Tf 0.160 0.160 0.180 rg 48.0 331.6 Td (Data & Architecture: PostgreSQL, MySQL, Firebase, Supabase, MongoDB, RESTful API Design, AI) Tj ET
+BT /F1 8.9 Tf 0.160 0.160 0.180 rg 48.0 319.8 Td (Integration, Performance Tuning) Tj ET
+BT /F2 10.5 Tf 0.850 0.320 0.180 rg 48.0 294.0 Td (EDUCATION & LEADERSHIP) Tj ET
+q 0.84 G 0.6 w 48 289.0 m 564 289.0 l S Q
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 276.0 Td (- B.E. in Computer Science & Engineering - Government Engineering College, Patan \(GTU,) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 264.6 Td (  CGPA: 8.10 / 10.0, June 2024\).) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 253.2 Td (- SSIP Hackathon Finalist Team Lead \(Dec 2022\) - Led a team of 4, outperforming 100+ teams) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 241.8 Td (  for DDO Bharuch.) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 230.4 Td (- GDSC GECP Cloud Jam Facilitator \(2023-24\) - Mentored peers across Google Cloud labs and) Tj ET
+BT /F1 8.8 Tf 0.180 0.180 0.200 rg 56.0 219.0 Td (  deployments.) Tj ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000005107 00000 n 
+0000005177 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+5252
+%%EOF

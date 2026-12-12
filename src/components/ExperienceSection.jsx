@@ -3,15 +3,15 @@ import { EXPERIENCE } from '../data/portfolioData.js';
 
 export default function ExperienceSection({ registerHeader }) {
   return (
-    <section id="experience" className="section-block">
+    <section id="experience" className="section-block" aria-labelledby="experience-heading">
       <div className="container">
         <div className="section-header-row">
           <div>
             <div className="eyebrow">
-              <span className="eyebrow-dot" style={{ background: 'var(--cobalt)' }} />
+              <span className="eyebrow-dot" style={{ background: 'var(--cobalt)' }} aria-hidden="true" />
               <span>02 / Experience Timeline</span>
             </div>
-            <h2 ref={registerHeader} className="section-title">
+            <h2 id="experience-heading" ref={registerHeader} className="section-title">
               Systems <span className="serif-italic">Architecture</span> at Scale
             </h2>
           </div>

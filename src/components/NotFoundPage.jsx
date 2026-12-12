@@ -3,7 +3,6 @@ import { PROFILE } from '../data/portfolioData.js';
 import MagneticButton from './MagneticButton.jsx';
 
 export default function NotFoundPage({
-  pathname,
   onGoHome,
   onCopyEmail,
   copiedEmail,
@@ -48,9 +47,7 @@ export default function NotFoundPage({
             </h1>
 
             <p className="hero-subtitle" style={{ marginBottom: '1.5rem' }}>
-              No artifact lives at{' '}
-              <code className="notfound-path-pill">{pathname || '/unknown'}</code>.
-              It may have been moved, renamed, or fractured into another chapter.
+              The requested path does not exist in this studio. It may have been moved, renamed, or fractured into another chapter.
             </p>
 
             <div className="hero-actions">
@@ -157,7 +154,12 @@ export default function NotFoundPage({
                   : `perspective(800px) rotateY(${(tilt.x * 0.6).toFixed(2)}deg) rotateX(${(-tilt.y * 0.6).toFixed(2)}deg)`,
               }}
             >
-              <svg viewBox="0 0 360 190" fill="none" aria-hidden="true" style={{ width: '100%', height: 'auto' }}>
+              <svg
+                viewBox="0 0 360 190"
+                fill="none"
+                aria-hidden="true"
+                style={{ width: '100%', height: 'auto', aspectRatio: '360 / 190', display: 'block' }}
+              >
                 <rect x="20" y="152" width="320" height="16" rx="8" fill="var(--bg-stone)" stroke="var(--ink)" strokeWidth="1.4" />
 
                 {/* Left 4 */}
