@@ -1,4 +1,4 @@
-# Matin Imam — Creative & Systems Engineer
+# Matin Imam - Creative & Systems Engineer
 
 > Interactive 3D creative developer portfolio of Matin Imam (`https://matinimam.netlify.app`), combining scalable Java & Spring Boot backend systems with tactile Three.js, GLSL, and React frontend experiences.
 
@@ -14,7 +14,7 @@
 - **Blog:** https://techtalesdev.blogspot.com/
 
 ## Experience
-- **Assistant System Engineer — Tata Consultancy Services (TCS)** (Jan 2025 – Present · GIFT City, Gandhinagar, India)
+- **Assistant System Engineer - Tata Consultancy Services (TCS)** (Jan 2025 – Present · GIFT City, Gandhinagar, India)
   - Built scalable RESTful APIs in Java & Spring Boot and automated end-to-end webinar, faculty onboarding, and registration lifecycles via Zoom APIs.
   - Eliminated race conditions and duplicate redemptions under high concurrency using strict ACID transaction integrity and atomic locking.
   - Refactored batch & notification pipelines using `CompletableFuture` non-blocking async processing and load-balanced schedulers.
@@ -26,12 +26,12 @@
 
 ## Featured Projects
 - **AI-Powered Hangman Game (2026):** React, JavaScript, Gemini AI API, Prompt Engineering. Dynamic context-aware words and progressive hints with Material Expressive micro-interactions tuned for low-end devices. Live Demo: https://hangman77.netlify.app/
-- **OnlinePad — Real-Time Collaborative Scratchpad (2026):** React, Vite, Firebase Cloud Firestore, React Router. Live peer sync, presence counters, race-free debounced auto-save with timestamp arbitration, Markdown preview, regex Find & Replace, version snapshots, QR sharing, and Zen Mode. Live Demo: https://matin676.github.io/online-pad/
+- **OnlinePad - Real-Time Collaborative Scratchpad (2026):** React, Vite, Firebase Cloud Firestore, React Router. Live peer sync, presence counters, race-free debounced auto-save with timestamp arbitration, Markdown preview, regex Find & Replace, version snapshots, QR sharing, and Zen Mode. Live Demo: https://matin676.github.io/online-pad/
 - **Employee Management System (2026):** Spring Boot, Angular, TypeScript, PostgreSQL. Full-stack enterprise overhaul with Material You-inspired light UI, custom pill components, legacy code cleanup, and low-end device responsiveness. Source Code: https://github.com/matin676/Employee_managment_system
 - **Sticker Pro (2025):** Vite, React, Tailwind CSS. Print-ready A4 grid label and sticker generator. Live Demo: https://matin676.github.io/sticker-generator/
 - **ApnaPlayer (2025):** MongoDB, Express, React, Node.js. Full-stack web music streaming application. Live Demo: https://apnaplayer.netlify.app/home
 
 ## Education & Highlights
-- **B.E. in Computer Science & Engineering** — Government Engineering College, Patan (GTU, CGPA: 8.10 / 10.0, June 2024)
-- **SSIP Hackathon Finalist Team Lead** (Dec 2022) — Led a 4-member team outperforming 100+ teams for DDO Bharuch.
-- **GDSC GECP Cloud Jam Facilitator** (2023–24) — Mentored campus peers across cloud-native labs and deployments.
+- **B.E. in Computer Science & Engineering** - Government Engineering College, Patan (GTU, CGPA: 8.10 / 10.0, June 2024)
+- **SSIP Hackathon Finalist Team Lead** (Dec 2022) - Led a 4-member team outperforming 100+ teams for DDO Bharuch.
+- **GDSC GECP Cloud Jam Facilitator** (2023–24) - Mentored campus peers across cloud-native labs and deployments.

@@ -23,8 +23,8 @@ gsap.registerPlugin(ScrollTrigger);
 const THEME_STORAGE_KEY = "matin-portfolio-theme";
 const BOOT_SESSION_KEY = "matin-portfolio-booted";
 const HOME_TITLE =
-  "Matin Imam — Creative & Systems Engineer | Java, Spring Boot, React, Three.js & GLSL";
-const NOT_FOUND_TITLE = "404 — Matin Imam";
+  "Matin Imam - Creative & Systems Engineer | Java, Spring Boot, React, Three.js & GLSL";
+const NOT_FOUND_TITLE = "404 - Matin Imam";
 
 function hasBootedThisSession() {
   if (typeof window === "undefined") return true;
@@ -124,7 +124,9 @@ export default function App() {
   // Hero-ready first-load splash state
   const [loaderMounted, setLoaderMounted] = useState(initialShouldLoad);
   const [loaderLeaving, setLoaderLeaving] = useState(false);
-  const [loaderProgress, setLoaderProgress] = useState(initialShouldLoad ? 14 : 100);
+  const [loaderProgress, setLoaderProgress] = useState(
+    initialShouldLoad ? 14 : 100,
+  );
   const [loaderLabel, setLoaderLabel] = useState("Preparing typography…");
   const [fontsSettled, setFontsSettled] = useState(!initialShouldLoad);
   const [webglSettled, setWebglSettled] = useState(!initialShouldLoad);
@@ -584,7 +586,8 @@ export default function App() {
       onOpenProject: setSelectedProject,
       onSetTheme: (mode) => {
         setTheme((prev) => {
-          const next = mode === "toggle" ? (prev === "dark" ? "light" : "dark") : mode;
+          const next =
+            mode === "toggle" ? (prev === "dark" ? "light" : "dark") : mode;
           if (next !== "light" && next !== "dark") return prev;
           try {
             window.localStorage.setItem(THEME_STORAGE_KEY, next);
